@@ -220,6 +220,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
   var DESIGNS = window.DESIGNS || [];
   var SLOT_COUNT = 5;
   var STORAGE_PREFIX = "mandala-studio.slots.";
+  var STATE_PREFIX = "mandala-studio.state.";
 
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -325,6 +326,24 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
   function snapshot() {
     return { board: state.board.kind === "wood" ? { kind: "wood", id: state.board.id } : { kind: "color", hex: state.board.hex },
              nails: state.nails, layers: state.layers.slice() };
+  }
+
+  // ---------- remember each design's current colors (when switching designs, and after a reload) ----------
+  var memStates = {};
+  function saveState() {
+    if (!design) return;
+    var snap = snapshot();
+    memStates[design.id] = snap;
+    try { localStorage.setItem(STATE_PREFIX + design.id, JSON.stringify(snap)); } catch (e) {}
+  }
+  function restoreState(d) {
+    var snap = memStates[d.id];
+    if (!snap) { try { var raw = localStorage.getItem(STATE_PREFIX + d.id); if (raw) snap = JSON.parse(raw); } catch (e) {} }
+    snap = validSnap(snap);
+    if (!snap || snap.layers.length !== d.original.layers.length) return freshState(d);
+    if (snap.board.kind === "wood" && !d.woodBoard) snap.board = { kind: "color", hex: d.original.board };
+    return { board: snap.board.kind === "wood" ? { kind: "wood", id: snap.board.id } : { kind: "color", hex: snap.board.hex },
+             nails: snap.nails, layers: snap.layers.slice() };
   }
 
   // ---------- saved looks (5 slots per design, kept in this browser) ----------
@@ -483,6 +502,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
       r.pick.value = v.hex.toLowerCase(); r.txt.value = v.text; r.txt.removeAttribute("aria-invalid");
     });
     applyToModel();
+    saveState();
   }
 
   var texCache = {}, applyToken = 0;
@@ -536,7 +556,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
 
   // ---------- designs ----------
   function selectDesign(d) {
-    design = d; state = freshState(d); parts = null;
+    design = d; state = restoreState(d); parts = null;
     $("spec").textContent = d.spec || "";
     Array.prototype.forEach.call($("designNav").children, function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-id") === d.id)); });
     buildPanel(); sync();
