@@ -300,6 +300,16 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
     { name: "Black", hex: "#080808" }, { name: "Steel", hex: "#9AA0A8" }, { name: "White", hex: "#F2F0EA" }
   ];
 
+  // Layers listed in a design's fixedLayers (0 = first layer) keep their original color, for example white separators.
+  // The colorway is spread across the remaining layers only.
+  function paletteLayers(p, d, base) {
+    var fixed = d.fixedLayers || [], free = [], out = base.slice();
+    for (var i = 0; i < d.original.layers.length; i++) if (fixed.indexOf(i) < 0) free.push(i);
+    var colors = p.make(free.length);
+    free.forEach(function (li, k) { out[li] = colors[k]; });
+    return out;
+  }
+
   function woodById(id) { for (var i = 0; i < WOODS.length; i++) if (WOODS[i].id === id) return WOODS[i]; return null; }
   function boardLabel(b) { return b.kind === "wood" ? woodById(b.id).name : b.hex; }
 
@@ -437,9 +447,9 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
     PALETTES.forEach(function (p) {
       var b = el("button", "pal"); b.type = "button";
       var strip = el("div", "strip");
-      p.make(n).forEach(function (c) { var s = el("span"); s.style.background = c; strip.appendChild(s); });
+      paletteLayers(p, design, design.original.layers).forEach(function (c) { var s = el("span"); s.style.background = c; strip.appendChild(s); });
       b.appendChild(strip); b.appendChild(el("span", null, p.name));
-      b.addEventListener("click", function () { state.layers = p.make(n); sync(); });
+      b.addEventListener("click", function () { state.layers = paletteLayers(p, design, design.original.layers); sync(); });
       ph.appendChild(b); palBtns.push(b);
     });
     // wood boards only where the design's board has a top-down UV map
@@ -464,8 +474,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
 
   // ---------- sync controls and model ----------
   function sync() {
-    var n = state.layers.length;
-    palBtns.forEach(function (b, i) { b.setAttribute("aria-pressed", String(sameList(PALETTES[i].make(n), state.layers))); });
+    palBtns.forEach(function (b, i) { b.setAttribute("aria-pressed", String(sameList(paletteLayers(PALETTES[i], design, state.layers), state.layers))); });
     var bk = state.board.kind === "wood" ? "wood:" + state.board.id : "color:" + state.board.hex.toUpperCase();
     boardBtns.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-key").toUpperCase() === bk.toUpperCase())); });
     nailBtns.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-key").toUpperCase() === state.nails.toUpperCase())); });
