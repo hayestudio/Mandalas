@@ -63,7 +63,7 @@ window.DESIGNS = [
       { x: 89, z: 3.4 },  { x: 90, z: 3.9 },   { x: 100, z: 7.4 },  { x: 101, z: 7.9 },
       { x: 110, z: 12.0 }, { x: 111, z: 12.5 }, { x: 122, z: 16.5 }, { x: 123, z: 17.0 },
       { x: 133, z: 20.9 }, { x: 134, z: 21.4 }, { x: 145, z: 25.3 }, { x: 146, z: 25.8 },
-      { x: 153, z: 29.5 }, { x: 158, z: 30.0 }, { x: 169, z: 34.05 }
+      { x: 157, z: 29.5 }, { x: 158, z: 30.0 }, { x: 169, z: 34.05 }
     ],
     // The white separator layers (1st, 3rd, 5th ... 13th) stay white; colorways recolor the other 8 layers.
     fixedLayers: [0, 2, 4, 6, 8, 10, 12],
