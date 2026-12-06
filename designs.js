@@ -11,6 +11,8 @@
     id          short name used in the web address, for example  yoursite/#m2
     name        label on the switcher button
     model       path to the .glb file (the name must match the file exactly, capital letters included)
+    variants    optional, instead of model: a list of builds of the same design, each { id, label, model }.
+                The page then shows a button per build under the 3D view (for example Basic and Thread).
     spec        line shown under the page title (Ø = diameter sign, · = dot)
     boardNote   small text under "Board" in the part list
     nailNote    small text under "Nails" in the part list
@@ -73,7 +75,12 @@ window.DESIGNS = [
   {
     id: "m4",
     name: "M4",
-    model: "models/m4.glb",
+    // Two builds of the same design: solid shapes ("Basic") and individual threads ("Thread").
+    // The colors carry across both because they use the same layer names.
+    variants: [
+      { id: "basic",  label: "Basic",  model: "models/m4.glb" },
+      { id: "thread", label: "Thread", model: "models/m4_thread.glb" }
+    ],
     spec: "Ø 60 cm board · 192 nails · 16 thread layers",
     boardNote: "60 cm x 1.6 cm",
     nailNote: "96 black ring + 96 spike nails",

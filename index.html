@@ -58,9 +58,10 @@ h1 { font: 600 24px/1.2 var(--font-display); letter-spacing: -0.01em; margin: 0;
 
 .grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, 400px); gap: 16px; align-items: start; }
 
+.stagecol { position: sticky; top: 16px; display: grid; gap: 10px; }
 .stage {
-  position: sticky; top: 16px;
-  height: min(78vh, 720px); min-height: 360px;
+  position: relative;
+  height: min(74vh, 680px); min-height: 360px;
   border-radius: 14px; overflow: hidden;
   background: radial-gradient(ellipse at 50% 38%, var(--stage-a), var(--stage-b));
   border: 1px solid var(--line);
@@ -81,6 +82,12 @@ model-viewer { width: 100%; height: 100%; --poster-color: transparent; backgroun
   background: var(--panel); color: var(--muted); border: 1px solid var(--line); border-radius: 10px;
 }
 .recenter:hover { color: var(--fg); }
+.recenter.rot { bottom: 108px; }
+.variants { display: flex; align-items: center; gap: 10px; }
+.variants .vlabel { color: var(--muted); font: 600 12px/1 var(--font-display); text-transform: uppercase; letter-spacing: 0.08em; }
+.seg { display: flex; gap: 2px; padding: 3px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.seg button { border: 0; background: transparent; color: var(--muted); font: 500 13px var(--font-body); padding: 6px 16px; border-radius: 7px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
 .hint { position: absolute; right: 14px; bottom: 16px; color: var(--muted); font-size: 12px; margin: 0; }
 .status {
   position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px;
@@ -97,6 +104,20 @@ h2 { font: 600 12px/1.3 var(--font-display); text-transform: uppercase; letter-s
 }
 .pal:hover { border-color: var(--line); }
 .pal[aria-pressed="true"] { border-color: var(--ring); box-shadow: 0 0 0 1px var(--ring); }
+.pal.orig { grid-column: 1 / -1; border-color: var(--line); box-shadow: 0 0 0 1px var(--line); font-weight: 600; }
+.pal.orig[aria-pressed="true"] { border-color: var(--ring); box-shadow: 0 0 0 2px var(--ring); }
+details.more { margin-top: 10px; }
+details.more > summary {
+  display: flex; align-items: center; justify-content: space-between; list-style: none; cursor: pointer;
+  padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--chip);
+  color: var(--fg); font: 500 13px var(--font-body); text-transform: none; letter-spacing: 0;
+}
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary::after { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); }
+details.more[open] > summary::after { transform: rotate(225deg) translateY(-2px); }
+details.more .palettes { margin-top: 10px; }
+.more-actions { margin-top: 10px; }
+.io { margin-top: 8px; }
 .strip { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; height: 26px; border-radius: 5px; overflow: hidden; border: 1px solid var(--line); }
 
 .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -144,7 +165,8 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
 
 @media (max-width: 860px) {
   .grid { grid-template-columns: minmax(0, 1fr); }
-  .stage { top: 0; height: 46vh; min-height: 280px; z-index: 5; }
+  .stagecol { top: 0; z-index: 5; background: var(--bg); padding-bottom: 4px; }
+  .stage { height: 44vh; min-height: 260px; }
   .hint { display: none; }
   .tabs { margin-left: 0; }
 }
@@ -161,6 +183,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
   </header>
 
   <div class="grid">
+    <div class="stagecol">
     <div class="stage">
       <model-viewer id="mv" alt="Nail and thread mandala"
         camera-controls touch-action="pan-y" interaction-prompt="none"
@@ -169,6 +192,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
         auto-rotate auto-rotate-delay="2500" rotation-per-second="10deg">
       </model-viewer>
       <div class="status" id="status">Loading model&hellip;</div>
+      <button type="button" class="recenter rot" id="rotate" aria-label="Pause rotation" title="Pause rotation"></button>
       <button type="button" class="recenter" id="recenter" aria-label="Recenter view" title="Recenter view">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></svg>
       </button>
@@ -179,11 +203,21 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
       </div>
       <p class="hint">Drag to rotate &middot; scroll to zoom</p>
     </div>
+    <div class="variants" id="variants" hidden></div>
+    </div>
 
     <aside class="panel">
       <section>
         <h2>Thread colorway</h2>
         <div class="palettes" id="palettes"></div>
+        <details class="more" id="more">
+          <summary>More colorways</summary>
+          <div class="palettes" id="palettesMore"></div>
+          <div class="actions more-actions">
+            <button type="button" class="btn" id="randBtn" title="A random combination of colors">Random</button>
+            <button type="button" class="btn" id="aiBtn" title="A pick from 100 pre-generated AI colorways">Random-AI</button>
+          </div>
+        </details>
       </section>
       <section>
         <h2>Board</h2>
@@ -197,6 +231,11 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
         <h2>Saved looks</h2>
         <div class="slots" id="slots"></div>
         <p class="msg" id="slotNote">Saves the board, nails and thread colors. Kept in this browser.</p>
+        <div class="actions io">
+          <button type="button" class="btn sm" id="exportBtn">Export colors</button>
+          <button type="button" class="btn sm" id="importBtn">Import colors</button>
+          <input type="file" id="importFile" accept=".json,application/json" hidden>
+        </div>
       </section>
       <details open>
         <summary>Fine-tune each part</summary>
@@ -213,6 +252,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
 </div>
 
 <script src="designs.js"></script>
+<script src="palettes.js"></script>
 <script>
 (function () {
   "use strict";
@@ -277,6 +317,11 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
   var YELLOW = ["#1A1500", "#3D3200", "#6E5A00", "#A68800", "#E0B400", "#FFD21F", "#FFEA8A", "#FFFFFF"];
   var PEACOCK = ["#06162B", "#2A1F6B", "#12559B", "#0A7F94", "#0FA58C", "#43C7A0", "#7FD9C2", "#E3FAF2"];
   var CAMO = ["#1E1B14", "#4B3A24", "#55612E", "#2F3E22", "#8A8A56", "#6B4F2D", "#B7A875", "#3E4A28"];
+  // Scattered colorways like Camo: the colors are deliberately not in light-to-dark order.
+  var AUTUMN = ["#2B1A12", "#8C3B1B", "#D9822B", "#5E6B2F", "#B5452A", "#E8B04A", "#7A4B2A", "#F2D9A0"];
+  var CANDY  = ["#3A2A5A", "#FF6FA5", "#6FD8E8", "#FFD96B", "#A58CFF", "#7FE3B5", "#FF9A76", "#FFF3F8"];
+  var REEF   = ["#04202E", "#0B6E8A", "#FF6F59", "#1FB5A8", "#F7B267", "#6A4C93", "#8ED1C6", "#FDF0D5"];
+  var NEON   = ["#0B0B1A", "#7A00FF", "#00E5FF", "#FF2E88", "#2B2B6B", "#39FF88", "#FFE600", "#EDEBFF"];
   var PALETTES = [
     { name: "Red",      make: function (n) { return ramp(27, 0.22, n); } },
     { name: "Yellow",   make: function (n) { return pickIndexed(YELLOW, n); } },
@@ -287,11 +332,30 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
     { name: "Graphite", make: function (n) { return ramp(255, 0.02, n); } },
     { name: "Camel",    make: function (n) { return ramp(70, 0.085, n); } },
     { name: "Peacock",  make: function (n) { return pickIndexed(PEACOCK, n); } },
-    { name: "Camo",     make: function (n) { return pickIndexed(CAMO, n); } }
+    { name: "Camo",     make: function (n) { return pickIndexed(CAMO, n); } },
+    { name: "Autumn",   make: function (n) { return pickIndexed(AUTUMN, n); } },
+    { name: "Candy",    make: function (n) { return pickIndexed(CANDY, n); } },
+    { name: "Reef",     make: function (n) { return pickIndexed(REEF, n); } },
+    { name: "Neon",     make: function (n) { return pickIndexed(NEON, n); } }
   ];
+  var PRIMARY_COUNT = 6;                 // the first 6 sit on the page, the rest are in "More colorways"
+  var AI_PALETTES = window.AI_PALETTES || [];
+
+  // "Random": a random harmony (neighbors, complement, triad ...) with scattered lightness, so it looks planned.
+  function randomColorway(n) {
+    var schemes = [[0, 30, -30], [0, 180], [0, 120, 240], [0, 150, 210], [0, 60, 180]];
+    var sc = schemes[Math.floor(Math.random() * schemes.length)], base = Math.random() * 360, out = [];
+    for (var i = 0; i < n; i++) {
+      var h = (base + sc[Math.floor(Math.random() * sc.length)] + (Math.random() * 24 - 12) + 720) % 360;
+      var L = 0.28 + Math.random() * 0.62, C = 0.05 + Math.random() * 0.17;
+      while (C > 0 && !inGamut(oklchToRgb(L, C, h))) C -= 0.004;
+      out.push(toHex(oklchToRgb(L, Math.max(C, 0), h)));
+    }
+    return out;
+  }
 
   var BOARD_COLORS = [
-    { name: "Black", hex: "#080808" }, { name: "Graphite", hex: "#3B4048" }, { name: "White", hex: "#F2F0EA" }
+    { name: "Black", hex: "#080808" }, { name: "Graphite", hex: "#252628" }, { name: "White", hex: "#F2F0EA" }
   ];
   var WOODS = [
     { id: "walnut", name: "Wood-Walnut", file: "textures/walnut.jpg?v=2", rep: "#7A3D1F", a: "#B36A35", b: "#4A2312", bark: "#2A2420" },
@@ -311,6 +375,13 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
     return out;
   }
 
+  // Colour strip preview. Layers listed in fixedLayers (white separators) are drawn half as wide as the others.
+  function makeStrip(layers, tag) {
+    var strip = el(tag || "div", "strip"), fixed = (design && design.fixedLayers) || [];
+    layers.forEach(function (c) { var x = el("span"); x.style.background = c; strip.appendChild(x); });
+    if (fixed.length) strip.style.gridTemplateColumns = layers.map(function (_, i) { return (fixed.indexOf(i) >= 0 ? 0.5 : 1) + "fr"; }).join(" ");
+    return strip;
+  }
   function woodById(id) { for (var i = 0; i < WOODS.length; i++) if (WOODS[i].id === id) return WOODS[i]; return null; }
   function boardLabel(b) { return b.kind === "wood" ? woodById(b.id).name : b.hex; }
 
@@ -374,8 +445,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
       var row = el("div", "slot");
       var load = el("button", "slotload"); load.type = "button";
       if (s) {
-        var strip = el("span", "strip");
-        s.layers.forEach(function (c) { var x = el("span"); x.style.background = c; strip.appendChild(x); });
+        var strip = makeStrip(s.layers, "span");
         var dot = el("span", "dot");
         if (s.board.kind === "wood") { var w = woodById(s.board.id); dot.style.background = "radial-gradient(circle, " + w.a + ", " + w.b + ")"; }
         else dot.style.background = s.board.hex;
@@ -462,15 +532,18 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
   function buildPanel() {
     var n = design.original.layers.length;
     // colorways: strips depend on the layer count
-    var ph = $("palettes"); ph.innerHTML = ""; palBtns = [];
-    PALETTES.forEach(function (p) {
-      var b = el("button", "pal"); b.type = "button";
-      var strip = el("div", "strip");
-      paletteLayers(p, design, design.original.layers).forEach(function (c) { var s = el("span"); s.style.background = c; strip.appendChild(s); });
-      b.appendChild(strip); b.appendChild(el("span", null, p.name));
-      b.addEventListener("click", function () { state.layers = paletteLayers(p, design, design.original.layers); sync(); });
-      ph.appendChild(b); palBtns.push(b);
+    var ph = $("palettes"), pm = $("palettesMore"); ph.innerHTML = ""; pm.innerHTML = ""; palBtns = [];
+    function addPal(host, name, layersFn, cls) {
+      var b = el("button", "pal" + (cls ? " " + cls : "")); b.type = "button";
+      b.appendChild(makeStrip(layersFn(design.original.layers))); b.appendChild(el("span", null, name));
+      b.addEventListener("click", function () { state.layers = layersFn(design.original.layers); sync(); });
+      host.appendChild(b); palBtns.push({ b: b, fn: layersFn });
+    }
+    addPal(ph, "Original", function () { return design.original.layers.slice(); }, "orig");
+    PALETTES.forEach(function (p, i) {
+      addPal(i < PRIMARY_COUNT ? ph : pm, p.name, function (base) { return paletteLayers(p, design, base); });
     });
+    $("aiBtn").hidden = !AI_PALETTES.length;
     // wood boards only where the design's board has a top-down UV map
     boardBtns.forEach(function (b) { if (b.getAttribute("data-wood")) b.hidden = !design.woodBoard; });
     // part list
@@ -493,7 +566,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
 
   // ---------- sync controls and model ----------
   function sync() {
-    palBtns.forEach(function (b, i) { b.setAttribute("aria-pressed", String(sameList(paletteLayers(PALETTES[i], design, state.layers), state.layers))); });
+    palBtns.forEach(function (e) { e.b.setAttribute("aria-pressed", String(sameList(e.fn(state.layers), state.layers))); });
     var bk = state.board.kind === "wood" ? "wood:" + state.board.id : "color:" + state.board.hex.toUpperCase();
     boardBtns.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-key").toUpperCase() === bk.toUpperCase())); });
     nailBtns.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-key").toUpperCase() === state.nails.toUpperCase())); });
@@ -554,36 +627,74 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
     $("status").textContent = "The 3D model could not be loaded. Reload the page to try again.";
   });
 
-  // ---------- designs ----------
-  function selectDesign(d) {
+  // ---------- designs (and their Basic / Thread builds) ----------
+  var variant = null;
+  function variantsOf(d) { return d.variants && d.variants.length ? d.variants : [{ id: "main", label: "", model: d.model }]; }
+  function hashFor(d, v) { var vs = variantsOf(d); return d.id + (v && v !== vs[0] ? ":" + v.id : ""); }
+  function parseHash() {
+    var parts = (location.hash || "").replace("#", "").split(":"), d = DESIGNS[0], i;
+    for (i = 0; i < DESIGNS.length; i++) if (DESIGNS[i].id === parts[0]) d = DESIGNS[i];
+    var vs = variantsOf(d), v = vs[0];
+    for (i = 0; i < vs.length; i++) if (vs[i].id === parts[1]) v = vs[i];
+    return { d: d, v: v };
+  }
+  function buildVariants() {
+    var host = $("variants"), vs = variantsOf(design);
+    host.innerHTML = ""; host.hidden = vs.length < 2;
+    if (vs.length < 2) return;
+    host.appendChild(el("span", "vlabel", "Build"));
+    var seg = el("div", "seg"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Basic or thread build");
+    vs.forEach(function (v) {
+      var b = el("button", null, v.label); b.type = "button"; b.setAttribute("data-v", v.id);
+      b.addEventListener("click", function () { var h = hashFor(design, v); if (location.hash !== "#" + h) location.hash = h; });
+      seg.appendChild(b);
+    });
+    host.appendChild(seg);
+  }
+  function setVariant(v) {
+    variant = v;
+    Array.prototype.forEach.call($("variants").querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-v") === v.id)); });
+    parts = null;
+    $("status").hidden = false; $("status").textContent = "Loading model…";
+    viewer.setAttribute("src", v.model);
+  }
+  function selectDesign(d, v) {
     design = d; state = restoreState(d); parts = null;
     $("spec").textContent = d.spec || "";
     Array.prototype.forEach.call($("designNav").children, function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-id") === d.id)); });
-    buildPanel(); sync();
-    $("status").hidden = false; $("status").textContent = "Loading model…";
-    viewer.setAttribute("src", d.model);
-  }
-  function designFromHash() {
-    var id = (location.hash || "").replace("#", "");
-    for (var i = 0; i < DESIGNS.length; i++) if (DESIGNS[i].id === id) return DESIGNS[i];
-    return DESIGNS[0];
+    buildPanel(); buildVariants(); sync();
+    setVariant(v || variantsOf(d)[0]);
   }
   function buildNav() {
     var nav = $("designNav");
     DESIGNS.forEach(function (d) {
       var b = el("button", null, d.name); b.type = "button"; b.setAttribute("data-id", d.id); b.setAttribute("aria-pressed", "false");
-      b.addEventListener("click", function () { if (location.hash !== "#" + d.id) location.hash = d.id; });
+      b.addEventListener("click", function () { if (design !== d) location.hash = d.id; });
       nav.appendChild(b);
     });
     nav.hidden = DESIGNS.length < 2;
   }
 
   // ---------- camera views ----------
+  // Auto-rotate: starts about 2.5 s after the model appears (and again 2.5 s after you let go of it), at 10 degrees
+  // a second, so one full turn takes 36 s. The pause button below turns it off or on. Dragging always pauses it briefly.
+  var rotating = true;
+  var ICON_PAUSE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+  var ICON_PLAY = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
+  function setRotate(on) {
+    rotating = !!on;
+    if (rotating) viewer.setAttribute("auto-rotate", ""); else viewer.removeAttribute("auto-rotate");
+    var b = $("rotate");
+    b.innerHTML = rotating ? ICON_PAUSE : ICON_PLAY;
+    var t = rotating ? "Pause rotation" : "Rotate the model";
+    b.setAttribute("aria-label", t); b.title = t; b.setAttribute("aria-pressed", String(!rotating));
+  }
+  $("rotate").addEventListener("click", function () { setRotate(!rotating); });
   var viewBtns = document.querySelectorAll(".views button");
   Array.prototype.forEach.call(viewBtns, function (b) {
     b.addEventListener("click", function () {
       viewer.cameraOrbit = b.getAttribute("data-view");
-      viewer.removeAttribute("auto-rotate");
+      setRotate(false);
       Array.prototype.forEach.call(viewBtns, function (o) { o.setAttribute("aria-pressed", String(o === b)); });
     });
   });
@@ -593,10 +704,10 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
     viewer.cameraOrbit = DEFAULT_VIEW;
     viewer.cameraTarget = "auto auto auto";
     viewer.fieldOfView = "auto";
-    viewer.removeAttribute("auto-rotate");
+    setRotate(false);
     Array.prototype.forEach.call(viewBtns, function (o) { o.setAttribute("aria-pressed", String(o.getAttribute("data-view") === DEFAULT_VIEW)); });
   });
-  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) viewer.removeAttribute("auto-rotate");
+  setRotate(!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches));
 
   // ---------- actions ----------
   var msgTimer;
@@ -611,14 +722,64 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
     } else fallback();
   });
 
+  // Random colorways
+  function applyMake(make, note) { state.layers = paletteLayers({ make: make }, design, design.original.layers); sync(); say(note); }
+  $("randBtn").addEventListener("click", function () { applyMake(randomColorway, "Random colorway."); });
+  var lastAi = -1;
+  $("aiBtn").addEventListener("click", function () {
+    if (!AI_PALETTES.length) return;
+    var i; do { i = Math.floor(Math.random() * AI_PALETTES.length); } while (AI_PALETTES.length > 1 && i === lastAi);
+    lastAi = i;
+    var p = AI_PALETTES[i];
+    applyMake(function (n) { return pickIndexed(p.colors, n); }, "AI pick: " + p.name + " (" + (i + 1) + " of " + AI_PALETTES.length + ").");
+  });
+
+  // Export / import this design's colors and saved looks as a small .json file
+  $("exportBtn").addEventListener("click", function () {
+    var data = { app: "mandala-studio", version: 1, design: design.id, name: design.name, current: snapshot(), slots: slots.slice() };
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    var a = document.createElement("a"), url = URL.createObjectURL(blob);
+    a.href = url; a.download = design.id + "-colors.json"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    say("Exported " + design.id + "-colors.json");
+  });
+  $("importBtn").addEventListener("click", function () { $("importFile").click(); });
+  $("importFile").addEventListener("change", function () {
+    var f = this.files && this.files[0], input = this;
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      input.value = "";
+      var data; try { data = JSON.parse(rd.result); } catch (e) { data = null; }
+      if (!data || data.app !== "mandala-studio") { say("That file isn't a Mandala Color Studio export."); return; }
+      if (data.design !== design.id) { say("That file is for " + (data.name || data.design) + ". Open that design first."); return; }
+      var n = design.original.layers.length;
+      function fit(x) {
+        x = validSnap(x); if (!x) return null;
+        var board = x.board.kind === "wood" ? (design.woodBoard ? { kind: "wood", id: x.board.id } : { kind: "color", hex: design.original.board }) : { kind: "color", hex: x.board.hex };
+        return { board: board, nails: x.nails, layers: pickIndexed(x.layers, n) };
+      }
+      var cur = fit(data.current), incoming = Array.isArray(data.slots) ? data.slots : [], filled = 0;
+      for (var i = 0; i < SLOT_COUNT; i++) { var sl = fit(incoming[i]); if (sl) { slots[i] = sl; filled++; } }
+      persistSlots(); renderSlots();
+      if (cur) { state = cur; sync(); }
+      say("Imported " + (cur ? "the current colors and " : "") + filled + " saved look" + (filled === 1 ? "" : "s") + ".");
+    };
+    rd.onerror = function () { say("Could not read that file."); };
+    rd.readAsText(f);
+  });
+
   // ---------- start ----------
   if (!DESIGNS.length) {
     $("status").textContent = "No designs found. Check that designs.js sits next to index.html.";
     return;
   }
   buildSwatches(); buildNav();
-  window.addEventListener("hashchange", function () { var d = designFromHash(); if (d !== design) selectDesign(d); });
-  selectDesign(designFromHash());
+  window.addEventListener("hashchange", function () {
+    var r = parseHash();
+    if (r.d !== design) selectDesign(r.d, r.v); else if (r.v !== variant) setVariant(r.v);
+  });
+  var first = parseHash(); selectDesign(first.d, first.v);
 })();
 </script>
 </body>
