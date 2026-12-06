@@ -3,808 +3,139 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mandala Color Studio</title>
+<title>Hayes Studio · String-art mandalas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
 <style>
-/* Layout: sticky 3D stage beside a control panel; the panel stacks under the stage on phones.
-   The UI stays neutral so the only strong colour on the page is the artwork itself. */
-:root {
-  --bg: #eef0f3;
-  --panel: #ffffff;
-  --fg: #14171c;
-  --muted: #5d6572;
-  --line: #d6dae1;
-  --ring: #14171c;
-  --stage-a: #f7f8fa;
-  --stage-b: #c9cfd8;
-  --chip: #f1f3f6;
-  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
-  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-data: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+:root{
+  --bg:#101216; --panel:#181b21; --fg:#eceff4; --muted:#9aa3b1; --line:#2c313a; --chip:#20242b;
+  --stage-a:#4a505b; --stage-b:#23272e;
+  --font-display:"Space Grotesk","Inter",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #101216; --panel: #181b21; --fg: #eceff4; --muted: #9aa3b1; --line: #2c313a;
-    --ring: #eceff4; --stage-a: #4a505b; --stage-b: #23272e; --chip: #20242b;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #101216; --panel: #181b21; --fg: #eceff4; --muted: #9aa3b1; --line: #2c313a;
-  --ring: #eceff4; --stage-a: #4a505b; --stage-b: #23272e; --chip: #20242b;
-  color-scheme: dark;
-}
+*{box-sizing:border-box}
+html,body{margin:0}
+[hidden]{display:none !important}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 var(--font-body);min-height:100vh;position:relative;overflow-x:hidden;
+  padding:20px max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px))}
+/* dull mandala backdrop: faint rays and rings, drawn in CSS. Swap for your own image later. */
+.bgmandala{position:fixed;left:50%;top:46%;width:min(1500px,150vw);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:0;
+  background:repeating-conic-gradient(from 0deg,#1b1e24 0 .35deg,transparent .35deg 6deg),repeating-radial-gradient(circle,transparent 0 46px,#1b1e24 46px 47px);
+  -webkit-mask-image:radial-gradient(circle,#000 8%,transparent 58%);mask-image:radial-gradient(circle,#000 8%,transparent 58%)}
+.wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto}
+.sitebar{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:8px}
+.brand{font:600 20px var(--font-display);color:var(--fg);text-decoration:none;letter-spacing:-.01em}
+.sitebar nav{display:flex;gap:26px}
+.sitebar nav a{color:var(--muted);text-decoration:none;font:500 14px var(--font-body);padding-bottom:4px;border-bottom:2px solid transparent}
+.sitebar nav a:hover{color:var(--fg)}
+.sitebar nav a[aria-current="page"]{color:var(--fg);border-color:var(--fg)}
 
-* { box-sizing: border-box; }
-html, body { margin: 0; }
-[hidden] { display: none !important; }
-body {
-  background: var(--bg); color: var(--fg);
-  font: 14px/1.5 var(--font-body);
-  padding-block: 20px 32px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-}
-.wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 16px; }
-header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
-h1 { font: 600 24px/1.2 var(--font-display); letter-spacing: -0.01em; margin: 0; }
-.spec { color: var(--muted); font-variant-numeric: tabular-nums; margin: 0; }
-.tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; padding: 3px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
-.tabs button { border: 0; background: transparent; color: var(--muted); font: 500 13px var(--font-body); padding: 6px 14px; border-radius: 7px; cursor: pointer; }
-.tabs button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.hero{padding:48px 0 0;max-width:720px}
+.eyebrow{font:500 12px var(--font-body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+h1{font:600 clamp(36px,6vw,64px)/1.04 var(--font-display);letter-spacing:-.02em;margin:10px 0 14px}
+.lede{color:var(--muted);font-size:17px;margin:0;max-width:560px}
 
-.grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, 400px); gap: 16px; align-items: start; }
+.showcase{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:24px}
+.card{display:flex;flex-direction:column}
+.card .view{position:relative;height:min(64vh,600px);min-height:360px;background:transparent}
+.card model-viewer{width:100%;height:100%;--poster-color:transparent;background:transparent;outline:none}
+.tag{position:absolute;top:8px;left:50%;transform:translateX(-50%);font:600 11px var(--font-body);letter-spacing:.08em;text-transform:uppercase;background:var(--panel);border:1px solid var(--line);color:var(--fg);padding:4px 10px;border-radius:999px}
+.loading{position:absolute;inset:auto 0 12px 0;text-align:center;color:var(--muted);font-size:12px;pointer-events:none}
+.meta{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:6px 18px 0}
+.meta h2{font:600 22px var(--font-display);margin:0}
+.meta p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.btn{display:inline-block;text-decoration:none;font:600 13px var(--font-body);color:var(--bg);background:var(--fg);padding:9px 16px;border-radius:9px;white-space:nowrap}
+.btn:hover{opacity:.88}
+.note{color:var(--muted);font-size:13px;margin:18px 2px 0}
 
-.stagecol { position: sticky; top: 16px; display: grid; gap: 10px; }
-.stage {
-  position: relative;
-  height: min(74vh, 680px); min-height: 360px;
-  border-radius: 14px; overflow: hidden;
-  background: radial-gradient(ellipse at 50% 38%, var(--stage-a), var(--stage-b));
-  border: 1px solid var(--line);
-}
-model-viewer { width: 100%; height: 100%; --poster-color: transparent; background: transparent; outline: none; }
-.views {
-  position: absolute; left: 12px; bottom: 12px; display: flex; gap: 2px; padding: 3px;
-  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
-}
-.views button {
-  border: 0; background: transparent; color: var(--muted); font: 500 13px var(--font-body);
-  padding: 6px 12px; border-radius: 7px; cursor: pointer;
-}
-.views button[aria-pressed="true"] { background: var(--chip); color: var(--fg); }
-.recenter {
-  position: absolute; left: 12px; bottom: 60px; width: 38px; height: 38px;
-  display: grid; place-items: center; padding: 0; cursor: pointer;
-  background: var(--panel); color: var(--muted); border: 1px solid var(--line); border-radius: 10px;
-}
-.recenter:hover { color: var(--fg); }
-.recenter.rot { bottom: 108px; }
-.under { display: flex; flex-wrap: wrap; gap: 8px 20px; }
-.variants { display: flex; align-items: center; gap: 10px; }
-.variants .vlabel { color: var(--muted); font: 600 12px/1 var(--font-display); text-transform: uppercase; letter-spacing: 0.08em; }
-.seg { display: flex; gap: 2px; padding: 3px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
-.seg button { border: 0; background: transparent; color: var(--muted); font: 500 13px var(--font-body); padding: 6px 16px; border-radius: 7px; cursor: pointer; }
-.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
-.hint { position: absolute; right: 14px; bottom: 16px; color: var(--muted); font-size: 12px; margin: 0; }
-.status {
-  position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px;
-  color: var(--muted); background: transparent; pointer-events: none;
-}
+.about{max-width:760px;padding:56px 0}
+.about h1{margin-bottom:22px}
+.about p{color:#c8cdd6;font-size:17px;margin:0 0 18px}
 
-.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; gap: 22px; min-width: 0; }
-h2 { font: 600 12px/1.3 var(--font-display); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 10px; }
+.passion{border-top:1px solid var(--line);padding:22px 0 6px}
+.passion h2{font:600 26px var(--font-display);margin:0 0 6px;letter-spacing:-.01em}
+.passion .soon{color:var(--muted);font-size:14px;margin:0 0 12px}
 
-.palettes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.pal {
-  display: grid; gap: 6px; text-align: left; padding: 8px; border-radius: 10px; cursor: pointer;
-  background: var(--chip); border: 1px solid transparent; color: var(--fg); font: 500 13px var(--font-body);
-}
-.pal:hover { border-color: var(--line); }
-.pal[aria-pressed="true"] { border-color: var(--ring); box-shadow: 0 0 0 1px var(--ring); }
-.pal.orig { grid-column: 1 / -1; border-color: var(--line); box-shadow: 0 0 0 1px var(--line); font-weight: 600; }
-.pal.orig[aria-pressed="true"] { border-color: var(--ring); box-shadow: 0 0 0 2px var(--ring); }
-details.more { margin-top: 10px; }
-details.more > summary {
-  display: flex; align-items: center; justify-content: space-between; list-style: none; cursor: pointer;
-  padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--chip);
-  color: var(--fg); font: 500 13px var(--font-body); text-transform: none; letter-spacing: 0;
-}
-details.more > summary::-webkit-details-marker { display: none; }
-details.more > summary::after { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); }
-details.more[open] > summary::after { transform: rotate(225deg) translateY(-2px); }
-details.more .palettes { margin-top: 10px; }
-.more-actions { margin-top: 10px; }
-.io { margin-top: 8px; }
-.strip { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; height: 26px; border-radius: 5px; overflow: hidden; border: 1px solid var(--line); }
-
-.swatches { display: flex; flex-wrap: wrap; gap: 8px; }
-.sw {
-  display: flex; align-items: center; gap: 8px; padding: 5px 10px 5px 5px; border-radius: 999px; cursor: pointer;
-  background: var(--chip); border: 1px solid transparent; color: var(--fg); font: 500 13px var(--font-body);
-}
-.sw i { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line); display: block; }
-.sw[aria-pressed="true"] { border-color: var(--ring); box-shadow: 0 0 0 1px var(--ring); }
-
-.slots { display: grid; gap: 6px; }
-.slot { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; align-items: stretch; }
-.slotload {
-  display: flex; align-items: center; gap: 10px; min-width: 0; padding: 6px 10px; border-radius: 8px; cursor: pointer;
-  background: var(--chip); border: 1px solid transparent; color: var(--fg); font: 500 13px var(--font-body); text-align: left;
-}
-.slotload:hover:not(:disabled) { border-color: var(--line); }
-.slotload:disabled { cursor: default; color: var(--muted); background: transparent; border: 1px dashed var(--line); }
-.slotload .strip { flex: 1; min-width: 60px; height: 20px; }
-.slotload .dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line); flex: none; }
-.slotload .lbl { flex: none; font-variant-numeric: tabular-nums; }
-
-details summary { cursor: pointer; font: 600 12px/1.3 var(--font-display); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
-.rows { display: grid; gap: 6px; margin-top: 12px; }
-.row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); }
-.row:first-child { border-top: 0; }
-.row b { font-weight: 500; display: block; }
-.row span { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-input[type="color"] { width: 38px; height: 30px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: transparent; cursor: pointer; }
-input[type="text"] {
-  width: 96px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px;
-  background: var(--panel); color: var(--fg); font: 13px var(--font-data);
-}
-input[aria-invalid="true"] { border-color: #c0392b; }
-
-.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.btn { border: 1px solid var(--line); background: var(--chip); color: var(--fg); font: 500 13px var(--font-body); padding: 8px 14px; border-radius: 8px; cursor: pointer; }
-.btn.sm { padding: 6px 10px; font-size: 12px; }
-.btn.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-.btn:disabled { opacity: 0.45; cursor: default; }
-.msg { color: var(--muted); font-size: 12px; margin: 0; }
-textarea.out { width: 100%; height: 120px; font: 12px var(--font-data); background: var(--chip); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
-
-button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-
-@media (max-width: 860px) {
-  .grid { grid-template-columns: minmax(0, 1fr); }
-  .stagecol { top: 0; z-index: 5; background: var(--bg); padding-bottom: 4px; }
-  .stage { height: 44vh; min-height: 260px; }
-  .hint { display: none; }
-  .tabs { margin-left: 0; }
-}
-@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+@media (max-width:820px){.showcase{grid-template-columns:1fr}.hero{padding-top:32px}}
 </style>
 </head>
 <body>
-
+<div class="bgmandala" aria-hidden="true"></div>
 <div class="wrap">
-  <header>
-    <h1>Mandala Color Studio</h1>
-    <p class="spec" id="spec"></p>
-    <nav class="tabs" id="designNav" aria-label="Designs" hidden></nav>
-  </header>
-
-  <div class="grid">
-    <div class="stagecol">
-    <div class="stage">
-      <model-viewer id="mv" alt="Nail and thread mandala"
-        camera-controls touch-action="pan-y" interaction-prompt="none"
-        camera-orbit="25deg 58deg auto" min-camera-orbit="auto 0deg auto" max-camera-orbit="auto 95deg auto"
-        shadow-intensity="0.9" shadow-softness="0.9" exposure="1.15" environment-image="neutral"
-        auto-rotate auto-rotate-delay="2500" rotation-per-second="10deg">
-      </model-viewer>
-      <div class="status" id="status">Loading model&hellip;</div>
-      <button type="button" class="recenter rot" id="rotate" aria-label="Pause rotation" title="Pause rotation"></button>
-      <button type="button" class="recenter" id="recenter" aria-label="Recenter view" title="Recenter view">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></svg>
-      </button>
-      <div class="views" role="group" aria-label="Camera view">
-        <button type="button" data-view="25deg 58deg auto" aria-pressed="true">Angled</button>
-        <button type="button" data-view="0deg 0deg auto" aria-pressed="false">Top</button>
-        <button type="button" data-view="0deg 90deg auto" aria-pressed="false">Side</button>
-      </div>
-      <p class="hint">Drag to rotate &middot; scroll to zoom</p>
-    </div>
-    <div class="under">
-      <div class="variants" id="variants" hidden></div>
-      <div class="variants" id="lighting">
-        <span class="vlabel">Lighting</span>
-        <div class="seg" role="group" aria-label="Lighting">
-          <button type="button" data-light="studio" aria-pressed="true" title="The original look: brighter and softer">Studio</button>
-          <button type="button" data-light="true" aria-pressed="false" title="Closer to the exact hex colors, a little darker">True Color</button>
-        </div>
-      </div>
-    </div>
-    </div>
-
-    <aside class="panel">
-      <section>
-        <h2>Thread colorway</h2>
-        <div class="palettes" id="palettes"></div>
-        <details class="more" id="more">
-          <summary>More colorways</summary>
-          <div class="palettes" id="palettesMore"></div>
-          <div class="actions more-actions">
-            <button type="button" class="btn" id="randBtn" title="A random combination of colors">Random</button>
-            <button type="button" class="btn" id="aiBtn" title="A pick from 100 pre-generated AI colorways">Random-AI</button>
-          </div>
-        </details>
-      </section>
-      <section>
-        <h2>Board</h2>
-        <div class="swatches" id="boardSw"></div>
-      </section>
-      <section>
-        <h2>Nails</h2>
-        <div class="swatches" id="nailSw"></div>
-      </section>
-      <section>
-        <h2>Saved looks</h2>
-        <div class="slots" id="slots"></div>
-        <p class="msg" id="slotNote">Saves the board, nails and thread colors. Kept in this browser.</p>
-        <div class="actions io">
-          <button type="button" class="btn sm" id="exportBtn">Export colors</button>
-          <button type="button" class="btn sm" id="importBtn">Import colors</button>
-          <input type="file" id="importFile" accept=".json,application/json" hidden>
-        </div>
-      </section>
-      <details open>
-        <summary>Fine-tune each part</summary>
-        <div class="rows" id="rows"></div>
-      </details>
-      <section class="actions">
-        <button type="button" class="btn" id="reset">Reset to original</button>
-        <button type="button" class="btn primary" id="copy">Copy colors</button>
-        <span class="msg" id="msg" role="status"></span>
-      </section>
-      <textarea class="out" id="out" readonly hidden aria-label="Color values"></textarea>
-    </aside>
+  <div class="sitebar">
+    <a class="brand" href="index.html">Hayes Studio</a>
+    <nav aria-label="Site">
+      <a href="index.html" id="navDesigns">Designs</a>
+      <a href="studio.html">Color Studio</a>
+      <a href="#about" id="navAbout">About</a>
+    </nav>
   </div>
+
+  <main id="home">
+    <section class="hero">
+      <div class="eyebrow">String-art mandalas · nail, thread, wood</div>
+      <h1>Thread, nail<br>and light.</h1>
+      <p class="lede">Hand-built mandalas, modelled strand by strand. Drag to turn them, then open one in the Color Studio and make it yours.</p>
+    </section>
+
+    <section class="showcase" aria-label="Featured threaded designs">
+      <article class="card">
+        <div class="view">
+          <model-viewer alt="M2 Thread mandala, slowly rotating" src="models/m2_thread.glb"
+            camera-controls disable-zoom touch-action="pan-y" interaction-prompt="none"
+            auto-rotate auto-rotate-delay="0" rotation-per-second="14deg"
+            camera-orbit="-20deg 58deg auto" min-camera-orbit="auto 25deg auto" max-camera-orbit="auto 80deg auto"
+            shadow-intensity="0" exposure="1.15" environment-image="neutral" loading="eager"></model-viewer>
+          <span class="tag">Thread build</span>
+        </div>
+        <div class="meta"><div><h2>M2 Thread</h2><p>Ø 40 cm · 8 blue rings, wound strand by strand</p></div><a class="btn" href="studio.html#m2:thread">Open in Color Studio</a></div>
+      </article>
+      <article class="card">
+        <div class="view">
+          <model-viewer alt="M4 Thread mandala, slowly rotating" src="models/m4_thread.glb"
+            camera-controls disable-zoom touch-action="pan-y" interaction-prompt="none"
+            auto-rotate auto-rotate-delay="0" rotation-per-second="-14deg"
+            camera-orbit="25deg 58deg auto" min-camera-orbit="auto 25deg auto" max-camera-orbit="auto 80deg auto"
+            shadow-intensity="0" exposure="1.15" environment-image="neutral" loading="eager"></model-viewer>
+          <span class="tag">Thread build</span>
+        </div>
+        <div class="meta"><div><h2>M4 Thread</h2><p>Ø 60 cm · sunburst rays and rings from thread</p></div><a class="btn" href="studio.html#m4:thread">Open in Color Studio</a></div>
+      </article>
+    </section>
+    <p class="note">Every design also has a simpler Basic build. Find it in the Color Studio under the 3D view.</p>
+  </main>
+
+  <main id="about" class="about" hidden>
+    <div class="eyebrow">About</div>
+    <h1>Shane Hayes</h1>
+    <p>Bio coming to your local computers soon...</p>
+
+    <section class="passion"><h2>Mandalas</h2><p class="soon">Accomplishments, photos and videos coming soon.</p></section>
+    <section class="passion"><h2>Skydive</h2><p class="soon">Accomplishments, photos and videos coming soon.</p></section>
+    <section class="passion"><h2>Wingsuit</h2><p class="soon">Accomplishments, photos and videos coming soon.</p></section>
+    <section class="passion"><h2>Paraglide</h2><p class="soon">Accomplishments, photos and videos coming soon.</p></section>
+    <section class="passion"><h2>BASE Jump</h2><p class="soon">Accomplishments, photos and videos coming soon.</p></section>
+    <section class="passion"><h2>SCUBA Dive</h2><p class="soon">Accomplishments, photos and videos coming soon.</p></section>
+    <section class="passion"><h2>Travel</h2><p class="soon">Accomplishments, photos and videos coming soon.</p></section>
+  </main>
 </div>
-
-<script src="designs.js"></script>
-<script src="palettes.js"></script>
 <script>
-(function () {
-  "use strict";
-
-  var DESIGNS = window.DESIGNS || [];
-  var SLOT_COUNT = 5;
-  var STORAGE_PREFIX = "mandala-studio.slots.";
-  var STATE_PREFIX = "mandala-studio.state.";
-
-  function $(id) { return document.getElementById(id); }
-  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  function isHex(h) { return typeof h === "string" && /^#[0-9a-f]{6}$/i.test(h); }
-  function sameList(a, b) { return a.length === b.length && a.every(function (v, i) { return v.toUpperCase() === b[i].toUpperCase(); }); }
-  function pickIndexed(list, n) {
-    if (list.length === n) return list.slice();
-    var out = [];
-    for (var i = 0; i < n; i++) out.push(list[n === 1 ? 0 : Math.round(i * (list.length - 1) / (n - 1))]);
-    return out;
+(function(){
+  var home=document.getElementById("home"), about=document.getElementById("about");
+  var nd=document.getElementById("navDesigns"), na=document.getElementById("navAbout");
+  function route(){
+    var a=location.hash==="#about";
+    home.hidden=a; about.hidden=!a;
+    if(a){na.setAttribute("aria-current","page");nd.removeAttribute("aria-current");}
+    else{nd.setAttribute("aria-current","page");na.removeAttribute("aria-current");}
+    window.scrollTo(0,0);
   }
-
-  // ---------- colour maths (OKLCH -> sRGB hex) ----------
-  function oklchToRgb(L, C, hDeg) {
-    var h = hDeg * Math.PI / 180, a = C * Math.cos(h), b = C * Math.sin(h);
-    var l_ = L + 0.3963377774 * a + 0.2158037573 * b;
-    var m_ = L - 0.1055613458 * a - 0.0638541728 * b;
-    var s_ = L - 0.0894841775 * a - 1.2914855480 * b;
-    var l = l_ * l_ * l_, m = m_ * m_ * m_, s = s_ * s_ * s_;
-    return [
-      4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
-      -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
-      -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s
-    ];
-  }
-  function inGamut(rgb) { return rgb.every(function (v) { return v >= -0.0005 && v <= 1.0005; }); }
-  function toHex(rgb) {
-    return "#" + rgb.map(function (v) {
-      v = Math.min(1, Math.max(0, v));
-      v = v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
-      return ("0" + Math.round(v * 255).toString(16)).slice(-2);
-    }).join("").toUpperCase();
-  }
-  var RAMP_L = [0.15, 0.25, 0.35, 0.48, 0.61, 0.75, 0.89, 1.0];
-  var RAMP_C = [0.30, 0.60, 0.85, 1.00, 1.00, 0.75, 0.35, 0.0];
-  function lerpAt(arr, t) {
-    var x = t * (arr.length - 1), i = Math.floor(x), f = x - i;
-    return i >= arr.length - 1 ? arr[arr.length - 1] : arr[i] + (arr[i + 1] - arr[i]) * f;
-  }
-  // Dark at the center of the board, light at the edge, always ending in white.
-  function ramp(hue, peak, n) {
-    var out = [];
-    for (var i = 0; i < n; i++) {
-      if (i === n - 1) { out.push("#FFFFFF"); continue; }
-      var t = n === 1 ? 0 : i / (n - 1), L = lerpAt(RAMP_L, t), C = peak * lerpAt(RAMP_C, t);
-      while (C > 0 && !inGamut(oklchToRgb(L, C, hue))) C -= 0.002;
-      out.push(toHex(oklchToRgb(L, Math.max(C, 0), hue)));
-    }
-    return out;
-  }
-
-  // ---------- colorways (6 primaries, then 4 specials) ----------
-  var BLUE = ["#000C22", "#001F5B", "#0E329E", "#0066CC", "#2196F3", "#72BCF7", "#C2E2FC", "#FFFFFF"];
-  var YELLOW = ["#1A1500", "#3D3200", "#6E5A00", "#A68800", "#E0B400", "#FFD21F", "#FFEA8A", "#FFFFFF"];
-  var PEACOCK = ["#06162B", "#2A1F6B", "#12559B", "#0A7F94", "#0FA58C", "#43C7A0", "#7FD9C2", "#E3FAF2"];
-  var CAMO = ["#1E1B14", "#4B3A24", "#55612E", "#2F3E22", "#8A8A56", "#6B4F2D", "#B7A875", "#3E4A28"];
-  // Scattered colorways like Camo: the colors are deliberately not in light-to-dark order.
-  var AUTUMN = ["#2B1A12", "#8C3B1B", "#D9822B", "#5E6B2F", "#B5452A", "#E8B04A", "#7A4B2A", "#F2D9A0"];
-  var CANDY  = ["#3A2A5A", "#FF6FA5", "#6FD8E8", "#FFD96B", "#A58CFF", "#7FE3B5", "#FF9A76", "#FFF3F8"];
-  var REEF   = ["#04202E", "#0B6E8A", "#FF6F59", "#1FB5A8", "#F7B267", "#6A4C93", "#8ED1C6", "#FDF0D5"];
-  var NEON   = ["#0B0B1A", "#7A00FF", "#00E5FF", "#FF2E88", "#2B2B6B", "#39FF88", "#FFE600", "#EDEBFF"];
-  var PALETTES = [
-    { name: "Red",      make: function (n) { return ramp(27, 0.22, n); } },
-    { name: "Yellow",   make: function (n) { return pickIndexed(YELLOW, n); } },
-    { name: "Blue",     make: function (n) { return pickIndexed(BLUE, n); } },
-    { name: "Green",    make: function (n) { return ramp(150, 0.17, n); } },
-    { name: "Orange",   make: function (n) { return ramp(55, 0.19, n); } },
-    { name: "Purple",   make: function (n) { return ramp(300, 0.21, n); } },
-    { name: "Graphite", make: function (n) { return ramp(255, 0.02, n); } },
-    { name: "Camel",    make: function (n) { return ramp(70, 0.085, n); } },
-    { name: "Peacock",  make: function (n) { return pickIndexed(PEACOCK, n); } },
-    { name: "Camo",     make: function (n) { return pickIndexed(CAMO, n); } },
-    { name: "Autumn",   make: function (n) { return pickIndexed(AUTUMN, n); } },
-    { name: "Candy",    make: function (n) { return pickIndexed(CANDY, n); } },
-    { name: "Reef",     make: function (n) { return pickIndexed(REEF, n); } },
-    { name: "Neon",     make: function (n) { return pickIndexed(NEON, n); } }
-  ];
-  var PRIMARY_COUNT = 6;                 // the first 6 sit on the page, the rest are in "More colorways"
-  var AI_PALETTES = window.AI_PALETTES || [];
-
-  // "Random": a random harmony (neighbors, complement, triad ...) with scattered lightness, so it looks planned.
-  function randomColorway(n) {
-    var schemes = [[0, 30, -30], [0, 180], [0, 120, 240], [0, 150, 210], [0, 60, 180]];
-    var sc = schemes[Math.floor(Math.random() * schemes.length)], base = Math.random() * 360, out = [];
-    for (var i = 0; i < n; i++) {
-      var h = (base + sc[Math.floor(Math.random() * sc.length)] + (Math.random() * 24 - 12) + 720) % 360;
-      var L = 0.28 + Math.random() * 0.62, C = 0.05 + Math.random() * 0.17;
-      while (C > 0 && !inGamut(oklchToRgb(L, C, h))) C -= 0.004;
-      out.push(toHex(oklchToRgb(L, Math.max(C, 0), h)));
-    }
-    return out;
-  }
-
-  var BOARD_COLORS = [
-    { name: "Black", hex: "#080808" }, { name: "Graphite", hex: "#252628" }, { name: "White", hex: "#F2F0EA" }
-  ];
-  var WOODS = [
-    { id: "walnut", name: "Wood-Walnut", file: "textures/walnut.jpg?v=2", rep: "#7A3D1F", a: "#B36A35", b: "#4A2312", bark: "#2A2420" },
-    { id: "maple",  name: "Wood-Pine",  file: "textures/maple.jpg?v=2",  rep: "#EEC596", a: "#F6D6A8", b: "#E09A5C", bark: "#4A4440" }
-  ];
-  var NAIL_COLORS = [
-    { name: "Black", hex: "#080808" }, { name: "Steel", hex: "#9AA0A8" }, { name: "White", hex: "#F2F0EA" }
-  ];
-
-  // Layers listed in a design's fixedLayers (0 = first layer) keep their original color, for example white separators.
-  // The colorway is spread across the remaining layers only.
-  function paletteLayers(p, d, base) {
-    var fixed = d.fixedLayers || [], free = [], out = base.slice();
-    for (var i = 0; i < d.original.layers.length; i++) if (fixed.indexOf(i) < 0) free.push(i);
-    var colors = p.make(free.length);
-    free.forEach(function (li, k) { out[li] = colors[k]; });
-    return out;
-  }
-
-  // Colour strip preview. Layers listed in fixedLayers (white separators) are drawn half as wide as the others.
-  function makeStrip(layers, tag) {
-    var strip = el(tag || "div", "strip"), fixed = (design && design.fixedLayers) || [];
-    layers.forEach(function (c) { var x = el("span"); x.style.background = c; strip.appendChild(x); });
-    if (fixed.length) strip.style.gridTemplateColumns = layers.map(function (_, i) { return (fixed.indexOf(i) >= 0 ? 0.5 : 1) + "fr"; }).join(" ");
-    return strip;
-  }
-  function woodById(id) { for (var i = 0; i < WOODS.length; i++) if (WOODS[i].id === id) return WOODS[i]; return null; }
-  function boardLabel(b) { return b.kind === "wood" ? woodById(b.id).name : b.hex; }
-
-  // ---------- state ----------
-  var viewer = $("mv");
-  var design = null, state = null, parts = null, slots = [];
-  var memSlots = {};
-  var palBtns = [], boardBtns = [], nailBtns = [], rowInputs = {};
-
-  function freshState(d) {
-    return { board: { kind: "color", hex: d.original.board }, nails: d.original.nails, layers: d.original.layers.slice() };
-  }
-  function snapshot() {
-    return { board: state.board.kind === "wood" ? { kind: "wood", id: state.board.id } : { kind: "color", hex: state.board.hex },
-             nails: state.nails, layers: state.layers.slice() };
-  }
-
-  // ---------- remember each design's current colors (when switching designs, and after a reload) ----------
-  var memStates = {};
-  function saveState() {
-    if (!design) return;
-    var snap = snapshot();
-    memStates[design.id] = snap;
-    try { localStorage.setItem(STATE_PREFIX + design.id, JSON.stringify(snap)); } catch (e) {}
-  }
-  function restoreState(d) {
-    var snap = memStates[d.id];
-    if (!snap) { try { var raw = localStorage.getItem(STATE_PREFIX + d.id); if (raw) snap = JSON.parse(raw); } catch (e) {} }
-    snap = validSnap(snap);
-    if (!snap || snap.layers.length !== d.original.layers.length) return freshState(d);
-    if (snap.board.kind === "wood" && !d.woodBoard) snap.board = { kind: "color", hex: d.original.board };
-    return { board: snap.board.kind === "wood" ? { kind: "wood", id: snap.board.id } : { kind: "color", hex: snap.board.hex },
-             nails: snap.nails, layers: snap.layers.slice() };
-  }
-
-  // ---------- saved looks (5 slots per design, kept in this browser) ----------
-  function validSnap(s) {
-    if (!s || typeof s !== "object") return null;
-    var b = s.board;
-    var boardOk = b && ((b.kind === "color" && isHex(b.hex)) || (b.kind === "wood" && woodById(b.id)));
-    if (!boardOk || !isHex(s.nails) || !Array.isArray(s.layers) || !s.layers.length || !s.layers.every(isHex)) return null;
-    return s;
-  }
-  function readSlots(id) {
-    var arr = null;
-    try { var raw = localStorage.getItem(STORAGE_PREFIX + id); if (raw) arr = JSON.parse(raw); } catch (e) {}
-    if (!Array.isArray(arr)) arr = memSlots[id];
-    if (!Array.isArray(arr)) arr = [];
-    var out = [];
-    for (var i = 0; i < SLOT_COUNT; i++) out.push(validSnap(arr[i]));
-    return out;
-  }
-  function writeSlots(id, arr) {
-    memSlots[id] = arr;
-    try { localStorage.setItem(STORAGE_PREFIX + id, JSON.stringify(arr)); return true; } catch (e) { return false; }
-  }
-  var confirmIdx = -1, confirmTimer;
-  function renderSlots() {
-    var host = $("slots"); host.innerHTML = "";
-    slots.forEach(function (s, i) {
-      var row = el("div", "slot");
-      var load = el("button", "slotload"); load.type = "button";
-      if (s) {
-        var strip = makeStrip(s.layers, "span");
-        var dot = el("span", "dot");
-        if (s.board.kind === "wood") { var w = woodById(s.board.id); dot.style.background = "radial-gradient(circle, " + w.a + ", " + w.b + ")"; }
-        else dot.style.background = s.board.hex;
-        load.appendChild(el("span", "lbl", "Look " + (i + 1))); load.appendChild(strip); load.appendChild(dot);
-        load.setAttribute("aria-label", "Load saved look " + (i + 1));
-        load.addEventListener("click", function () { loadSlot(i); });
-      } else {
-        load.disabled = true; load.appendChild(el("span", "lbl", "Slot " + (i + 1) + " · empty"));
-      }
-      var save = el("button", "btn sm", confirmIdx === i ? "Overwrite?" : "Save"); save.type = "button";
-      save.setAttribute("aria-label", "Save current colors to slot " + (i + 1));
-      save.addEventListener("click", function () { saveSlot(i); });
-      var clear = el("button", "btn sm", "Clear"); clear.type = "button"; clear.disabled = !s;
-      clear.setAttribute("aria-label", "Clear slot " + (i + 1));
-      clear.addEventListener("click", function () { slots[i] = null; persistSlots(); renderSlots(); say("Cleared slot " + (i + 1) + "."); });
-      row.appendChild(load); row.appendChild(save); row.appendChild(clear);
-      host.appendChild(row);
-    });
-  }
-  function persistSlots() {
-    if (!writeSlots(design.id, slots)) $("slotNote").textContent = "This browser would not store saved looks, so they last until you close the page.";
-  }
-  function saveSlot(i) {
-    if (slots[i] && confirmIdx !== i) {
-      confirmIdx = i; renderSlots();
-      clearTimeout(confirmTimer); confirmTimer = setTimeout(function () { confirmIdx = -1; renderSlots(); }, 3000);
-      return;
-    }
-    clearTimeout(confirmTimer); confirmIdx = -1;
-    slots[i] = snapshot(); persistSlots(); renderSlots(); say("Saved to slot " + (i + 1) + ".");
-  }
-  function loadSlot(i) {
-    var s = slots[i]; if (!s) return;
-    state = { board: s.board.kind === "wood" ? { kind: "wood", id: s.board.id } : { kind: "color", hex: s.board.hex },
-              nails: s.nails, layers: pickIndexed(s.layers, design.original.layers.length) };
-    sync(); say("Loaded look " + (i + 1) + ".");
-  }
-
-  // ---------- build the controls ----------
-  function buildSwatches() {
-    var bh = $("boardSw"), nh = $("nailSw");
-    BOARD_COLORS.forEach(function (o) {
-      var b = el("button", "sw"); b.type = "button"; b.setAttribute("data-key", "color:" + o.hex);
-      var dot = el("i"); dot.style.background = o.hex;
-      b.appendChild(dot); b.appendChild(document.createTextNode(o.name));
-      b.addEventListener("click", function () { state.board = { kind: "color", hex: o.hex }; sync(); });
-      bh.appendChild(b); boardBtns.push(b);
-    });
-    WOODS.forEach(function (w) {
-      var b = el("button", "sw"); b.type = "button"; b.setAttribute("data-key", "wood:" + w.id); b.setAttribute("data-wood", "1");
-      var dot = el("i");
-      dot.style.background = "repeating-radial-gradient(circle, " + w.a + " 0 1.6px, " + w.b + " 1.6px 3.2px)";
-      dot.style.boxShadow = "inset 0 0 0 2px " + w.bark;
-      b.appendChild(dot); b.appendChild(document.createTextNode(w.name));
-      b.addEventListener("click", function () { state.board = { kind: "wood", id: w.id }; sync(); });
-      bh.appendChild(b); boardBtns.push(b);
-    });
-    NAIL_COLORS.forEach(function (o) {
-      var b = el("button", "sw"); b.type = "button"; b.setAttribute("data-key", o.hex);
-      var dot = el("i"); dot.style.background = o.hex;
-      b.appendChild(dot); b.appendChild(document.createTextNode(o.name));
-      b.addEventListener("click", function () { state.nails = o.hex; sync(); });
-      nh.appendChild(b); nailBtns.push(b);
-    });
-  }
-
-  function addRow(key, title, sub, get, set) {
-    var row = el("div", "row");
-    var lab = el("div"); lab.appendChild(el("b", null, title)); lab.appendChild(el("span", null, sub));
-    var pick = el("input"); pick.type = "color"; pick.id = "pick-" + key; pick.setAttribute("aria-label", title + " color");
-    var txt = el("input"); txt.type = "text"; txt.id = "hex-" + key; txt.maxLength = 14; txt.spellcheck = false;
-    txt.setAttribute("aria-label", title + " hex value");
-    pick.addEventListener("input", function () { set(pick.value.toUpperCase()); sync(); });
-    txt.addEventListener("change", function () {
-      var v = txt.value.trim(); if (v[0] !== "#") v = "#" + v;
-      if (/^#[0-9a-f]{6}$/i.test(v)) { txt.removeAttribute("aria-invalid"); set(v.toUpperCase()); sync(); }
-      else txt.setAttribute("aria-invalid", "true");
-    });
-    row.appendChild(lab); row.appendChild(pick); row.appendChild(txt);
-    $("rows").appendChild(row);
-    rowInputs[key] = { pick: pick, txt: txt, get: get };
-  }
-
-  function buildPanel() {
-    var n = design.original.layers.length;
-    // colorways: strips depend on the layer count
-    var ph = $("palettes"), pm = $("palettesMore"); ph.innerHTML = ""; pm.innerHTML = ""; palBtns = [];
-    function addPal(host, name, layersFn, cls) {
-      var b = el("button", "pal" + (cls ? " " + cls : "")); b.type = "button";
-      b.appendChild(makeStrip(layersFn(design.original.layers))); b.appendChild(el("span", null, name));
-      b.addEventListener("click", function () { state.layers = layersFn(design.original.layers); sync(); });
-      host.appendChild(b); palBtns.push({ b: b, fn: layersFn });
-    }
-    addPal(ph, "Original", function () { return design.original.layers.slice(); }, "orig");
-    PALETTES.forEach(function (p, i) {
-      addPal(i < PRIMARY_COUNT ? ph : pm, p.name, function (base) { return paletteLayers(p, design, base); });
-    });
-    $("aiBtn").hidden = !AI_PALETTES.length;
-    // wood boards only where the design's board has a top-down UV map
-    boardBtns.forEach(function (b) { if (b.getAttribute("data-wood")) b.hidden = !design.woodBoard; });
-    // part list
-    $("rows").innerHTML = ""; rowInputs = {};
-    addRow("board", "Board", design.boardNote || "",
-      function () { return state.board.kind === "wood" ? { hex: woodById(state.board.id).rep, text: woodById(state.board.id).name } : { hex: state.board.hex, text: state.board.hex }; },
-      function (v) { state.board = { kind: "color", hex: v }; });
-    addRow("nails", "Nails", design.nailNote || "",
-      function () { return { hex: state.nails, text: state.nails }; },
-      function (v) { state.nails = v; });
-    for (var i = 0; i < n; i++) (function (i) {
-      var info = design.layerInfo && design.layerInfo[i];
-      var pos = i === 0 ? " (center)" : i === n - 1 ? " (edge)" : "";
-      addRow("l" + i, "Thread " + (i + 1) + pos, info ? "from " + info.x + " mm, " + info.z + " mm up" : "",
-        function () { return { hex: state.layers[i], text: state.layers[i] }; },
-        function (v) { state.layers[i] = v; });
-    })(i);
-    slots = readSlots(design.id); confirmIdx = -1; renderSlots();
-  }
-
-  // ---------- sync controls and model ----------
-  function sync() {
-    palBtns.forEach(function (e) { e.b.setAttribute("aria-pressed", String(sameList(e.fn(state.layers), state.layers))); });
-    var bk = state.board.kind === "wood" ? "wood:" + state.board.id : "color:" + state.board.hex.toUpperCase();
-    boardBtns.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-key").toUpperCase() === bk.toUpperCase())); });
-    nailBtns.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-key").toUpperCase() === state.nails.toUpperCase())); });
-    Object.keys(rowInputs).forEach(function (k) {
-      var r = rowInputs[k], v = r.get();
-      r.pick.value = v.hex.toLowerCase(); r.txt.value = v.text; r.txt.removeAttribute("aria-invalid");
-    });
-    applyToModel();
-    saveState();
-  }
-
-  var texCache = {}, applyToken = 0;
-  function getTexture(w) {
-    if (!texCache[w.id]) texCache[w.id] = Promise.resolve(viewer.createTexture(w.file)).catch(function () { return null; });
-    return texCache[w.id];
-  }
-  function setColor(mat, hex) { if (mat) mat.pbrMetallicRoughness.setBaseColorFactor(hex); }
-  function applyBoard() {
-    var mat = parts && parts.board; if (!mat) return;
-    var pbr = mat.pbrMetallicRoughness, b = state.board, token = ++applyToken;
-    if (b.kind === "wood") {
-      var w = woodById(b.id);
-      getTexture(w).then(function (tex) {
-        if (token !== applyToken) return;
-        if (!tex) { pbr.setBaseColorFactor(w.rep); return; }  // texture failed: fall back to a flat wood color
-        pbr.setBaseColorFactor([1, 1, 1, 1]);
-        pbr.baseColorTexture.setTexture(tex);
-      });
-    } else {
-      pbr.baseColorTexture.setTexture(null);
-      pbr.setBaseColorFactor(b.hex);
-    }
-  }
-  function applyToModel() {
-    if (!parts) return;
-    applyBoard();
-    setColor(parts.nails, state.nails);
-    state.layers.forEach(function (c, i) { setColor(parts.layers[i], c); });
-  }
-
-  // ---------- model loading ----------
-  viewer.addEventListener("load", function () {
-    var mats = viewer.model ? viewer.model.materials : [];
-    var re = design.parts || {};
-    var boardRe = new RegExp(re.board || "^Board"), nailRe = new RegExp(re.nails || "^Nail"), thrRe = new RegExp(re.thread || "^Thread_3_(\\d+)");
-    parts = { board: null, nails: null, layers: [] };
-    mats.forEach(function (m) {
-      var name = m.name || "", t = thrRe.exec(name);
-      if (boardRe.test(name)) parts.board = m;
-      else if (nailRe.test(name)) parts.nails = m;
-      else if (t) parts.layers[parseInt(t[1], 10) - 1] = m;
-    });
-    $("status").hidden = true;
-    applyToModel();
-  });
-  viewer.addEventListener("error", function () {
-    $("status").hidden = false;
-    $("status").textContent = "The 3D model could not be loaded. Reload the page to try again.";
-  });
-
-  // ---------- designs (and their Basic / Thread builds) ----------
-  var variant = null;
-  function variantsOf(d) { return d.variants && d.variants.length ? d.variants : [{ id: "main", label: "", model: d.model }]; }
-  function hashFor(d, v) { var vs = variantsOf(d); return d.id + (v && v !== vs[0] ? ":" + v.id : ""); }
-  function parseHash() {
-    var parts = (location.hash || "").replace("#", "").split(":"), d = DESIGNS[0], i;
-    for (i = 0; i < DESIGNS.length; i++) if (DESIGNS[i].id === parts[0]) d = DESIGNS[i];
-    var vs = variantsOf(d), v = vs[0];
-    for (i = 0; i < vs.length; i++) if (vs[i].id === parts[1]) v = vs[i];
-    return { d: d, v: v };
-  }
-  function buildVariants() {
-    var host = $("variants"), vs = variantsOf(design);
-    host.innerHTML = ""; host.hidden = vs.length < 2;
-    if (vs.length < 2) return;
-    host.appendChild(el("span", "vlabel", "Build"));
-    var seg = el("div", "seg"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Basic or thread build");
-    vs.forEach(function (v) {
-      var b = el("button", null, v.label); b.type = "button"; b.setAttribute("data-v", v.id);
-      b.addEventListener("click", function () { var h = hashFor(design, v); if (location.hash !== "#" + h) location.hash = h; });
-      seg.appendChild(b);
-    });
-    host.appendChild(seg);
-  }
-  function setVariant(v) {
-    variant = v;
-    Array.prototype.forEach.call($("variants").querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-v") === v.id)); });
-    parts = null;
-    $("status").hidden = false; $("status").textContent = "Loading model…";
-    viewer.setAttribute("src", v.model);
-  }
-  function selectDesign(d, v) {
-    design = d; state = restoreState(d); parts = null;
-    $("spec").textContent = d.spec || "";
-    Array.prototype.forEach.call($("designNav").children, function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-id") === d.id)); });
-    buildPanel(); buildVariants(); sync();
-    setVariant(v || variantsOf(d)[0]);
-  }
-  function buildNav() {
-    var nav = $("designNav");
-    DESIGNS.forEach(function (d) {
-      var b = el("button", null, d.name); b.type = "button"; b.setAttribute("data-id", d.id); b.setAttribute("aria-pressed", "false");
-      b.addEventListener("click", function () { if (design !== d) location.hash = d.id; });
-      nav.appendChild(b);
-    });
-    nav.hidden = DESIGNS.length < 2;
-  }
-
-  // ---------- camera views ----------
-  // Auto-rotate: starts about 2.5 s after the model appears (and again 2.5 s after you let go of it), at 10 degrees
-  // a second, so one full turn takes 36 s. The pause button below turns it off or on. Dragging always pauses it briefly.
-  var rotating = true;
-  var ICON_PAUSE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
-  var ICON_PLAY = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
-  function setRotate(on) {
-    rotating = !!on;
-    if (rotating) viewer.setAttribute("auto-rotate", ""); else viewer.removeAttribute("auto-rotate");
-    var b = $("rotate");
-    b.innerHTML = rotating ? ICON_PAUSE : ICON_PLAY;
-    var t = rotating ? "Pause rotation" : "Rotate the model";
-    b.setAttribute("aria-label", t); b.title = t; b.setAttribute("aria-pressed", String(!rotating));
-  }
-  $("rotate").addEventListener("click", function () { setRotate(!rotating); });
-  var viewBtns = document.querySelectorAll(".views button");
-  Array.prototype.forEach.call(viewBtns, function (b) {
-    b.addEventListener("click", function () {
-      viewer.cameraOrbit = b.getAttribute("data-view");
-      setRotate(false);
-      Array.prototype.forEach.call(viewBtns, function (o) { o.setAttribute("aria-pressed", String(o === b)); });
-    });
-  });
-  // Recenter: back to the opening angle, centered and zoomed to fit (also undoes dragging and panning).
-  var DEFAULT_VIEW = "25deg 58deg auto";
-  $("recenter").addEventListener("click", function () {
-    viewer.cameraOrbit = DEFAULT_VIEW;
-    viewer.cameraTarget = "auto auto auto";
-    viewer.fieldOfView = "auto";
-    setRotate(false);
-    Array.prototype.forEach.call(viewBtns, function (o) { o.setAttribute("aria-pressed", String(o.getAttribute("data-view") === DEFAULT_VIEW)); });
-  });
-  setRotate(!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches));
-
-  // ---------- lighting: Studio (the original look) or True Color (closer to the exact hex colors) ----------
-  var LIGHTING = { studio: { exposure: 1.15, tone: "auto" }, "true": { exposure: 0.75, tone: "commerce" } };
-  var LIGHT_KEY = "mandala-studio.lighting";
-  function setLighting(k, remember) {
-    if (!LIGHTING[k]) k = "studio";
-    viewer.exposure = LIGHTING[k].exposure; viewer.toneMapping = LIGHTING[k].tone;
-    Array.prototype.forEach.call($("lighting").querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-light") === k)); });
-    if (remember) { try { localStorage.setItem(LIGHT_KEY, k); } catch (e) {} }
-  }
-  Array.prototype.forEach.call($("lighting").querySelectorAll("button"), function (b) {
-    b.addEventListener("click", function () { setLighting(b.getAttribute("data-light"), true); });
-  });
-  var savedLight = "studio"; try { savedLight = localStorage.getItem(LIGHT_KEY) || "studio"; } catch (e) {}
-  setLighting(savedLight, false);
-
-  // ---------- actions ----------
-  var msgTimer;
-  function say(t) { $("msg").textContent = t; clearTimeout(msgTimer); msgTimer = setTimeout(function () { $("msg").textContent = ""; }, 3500); }
-  $("reset").addEventListener("click", function () { state = freshState(design); sync(); say("Restored the original colors."); });
-  $("copy").addEventListener("click", function () {
-    var text = JSON.stringify({ design: design.name, board: boardLabel(state.board), nails: state.nails, thread: state.layers }, null, 2);
-    var out = $("out");
-    function fallback() { out.hidden = false; out.value = text; out.focus(); out.select(); say("Select and copy the values below."); }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { out.hidden = true; say("Copied."); }, fallback);
-    } else fallback();
-  });
-
-  // Random colorways
-  function applyMake(make, note) { state.layers = paletteLayers({ make: make }, design, design.original.layers); sync(); say(note); }
-  $("randBtn").addEventListener("click", function () { applyMake(randomColorway, "Random colorway."); });
-  var lastAi = -1;
-  $("aiBtn").addEventListener("click", function () {
-    if (!AI_PALETTES.length) return;
-    var i; do { i = Math.floor(Math.random() * AI_PALETTES.length); } while (AI_PALETTES.length > 1 && i === lastAi);
-    lastAi = i;
-    var p = AI_PALETTES[i];
-    applyMake(function (n) { return pickIndexed(p.colors, n); }, "AI pick: " + p.name + " (" + (i + 1) + " of " + AI_PALETTES.length + ").");
-  });
-
-  // Export / import this design's colors and saved looks as a small .json file
-  $("exportBtn").addEventListener("click", function () {
-    var data = { app: "mandala-studio", version: 1, design: design.id, name: design.name, current: snapshot(), slots: slots.slice() };
-    var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-    var a = document.createElement("a"), url = URL.createObjectURL(blob);
-    a.href = url; a.download = design.id + "-colors.json"; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-    say("Exported " + design.id + "-colors.json");
-  });
-  $("importBtn").addEventListener("click", function () { $("importFile").click(); });
-  $("importFile").addEventListener("change", function () {
-    var f = this.files && this.files[0], input = this;
-    if (!f) return;
-    var rd = new FileReader();
-    rd.onload = function () {
-      input.value = "";
-      var data; try { data = JSON.parse(rd.result); } catch (e) { data = null; }
-      if (!data || data.app !== "mandala-studio") { say("That file isn't a Mandala Color Studio export."); return; }
-      if (data.design !== design.id) { say("That file is for " + (data.name || data.design) + ". Open that design first."); return; }
-      var n = design.original.layers.length;
-      function fit(x) {
-        x = validSnap(x); if (!x) return null;
-        var board = x.board.kind === "wood" ? (design.woodBoard ? { kind: "wood", id: x.board.id } : { kind: "color", hex: design.original.board }) : { kind: "color", hex: x.board.hex };
-        return { board: board, nails: x.nails, layers: pickIndexed(x.layers, n) };
-      }
-      var cur = fit(data.current), incoming = Array.isArray(data.slots) ? data.slots : [], filled = 0;
-      for (var i = 0; i < SLOT_COUNT; i++) { var sl = fit(incoming[i]); if (sl) { slots[i] = sl; filled++; } }
-      persistSlots(); renderSlots();
-      if (cur) { state = cur; sync(); }
-      say("Imported " + (cur ? "the current colors and " : "") + filled + " saved look" + (filled === 1 ? "" : "s") + ".");
-    };
-    rd.onerror = function () { say("Could not read that file."); };
-    rd.readAsText(f);
-  });
-
-  // ---------- start ----------
-  if (!DESIGNS.length) {
-    $("status").textContent = "No designs found. Check that designs.js sits next to index.html.";
-    return;
-  }
-  buildSwatches(); buildNav();
-  window.addEventListener("hashchange", function () {
-    var r = parseHash();
-    if (r.d !== design) selectDesign(r.d, r.v); else if (r.v !== variant) setVariant(r.v);
-  });
-  var first = parseHash(); selectDesign(first.d, first.v);
+  nd.addEventListener("click",function(){ if(location.hash){ history.replaceState(null,"",location.pathname); route(); } });
+  window.addEventListener("hashchange",route);
+  route();
 })();
 </script>
 </body>
