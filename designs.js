@@ -69,5 +69,23 @@ window.DESIGNS = [
     fixedLayers: [0, 2, 4, 6, 8, 10, 12],
     parts: { board: "^Board", nails: "^Nail", thread: "^Thread_3_(\\d+)" },
     woodBoard: true
+  },
+  {
+    id: "m4",
+    name: "M4",
+    model: "models/m4.glb",
+    spec: "Ø 60 cm board · 192 nails · 16 thread layers",
+    boardNote: "60 cm x 1.6 cm",
+    nailNote: "96 black ring + 96 spike nails",
+    original: {
+      board: "#080808",
+      nails: "#0A0A0A",
+      layers: [
+        "#A90004", "#A90004", "#FFEDD4", "#FFEDD4", "#FF8C00", "#FF8C00", "#FFF600", "#FFF600",
+        "#FFF600", "#FFF600", "#FF8C00", "#FF8C00", "#FFEDD4", "#FFEDD4", "#A90004", "#A90004"
+      ]
+    },
+    parts: { board: "^Board", nails: "^Nail", thread: "^Thread_3_(\\d+)" },
+    woodBoard: true
   }
 ];
