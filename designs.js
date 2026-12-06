@@ -30,7 +30,10 @@ window.DESIGNS = [
   {
     id: "m2",
     name: "M2",
-    model: "models/m2.glb",
+    variants: [
+      { id: "basic",  label: "Basic",  model: "models/m2.glb" },
+      { id: "thread", label: "Thread", model: "models/m2_thread.glb" }
+    ],
     spec: "Ø 40 cm board · 180 nails · 8 thread layers",
     boardNote: "40 cm x 1.6 cm",
     nailNote: "51 mm, 180 nails",
@@ -88,8 +91,8 @@ window.DESIGNS = [
       board: "#080808",
       nails: "#0A0A0A",
       layers: [
-        "#A90004", "#A90004", "#FFEDD4", "#FFEDD4", "#D67600", "#D67600", "#FFF600", "#FFF600",
-        "#FFF600", "#FFF600", "#D67600", "#D67600", "#FFEDD4", "#FFEDD4", "#A90004", "#A90004"
+        "#A90004", "#A90004", "#FFEDD4", "#FFEDD4", "#FF8C00", "#FF8C00", "#FFF600", "#FFF600",
+        "#FFF600", "#FFF600", "#FF8C00", "#FF8C00", "#FFEDD4", "#FFEDD4", "#A90004", "#A90004"
       ]
     },
     parts: { board: "^Board", nails: "^Nail", thread: "^Thread_3_(\\d+)" },
