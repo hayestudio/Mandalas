@@ -83,6 +83,7 @@ model-viewer { width: 100%; height: 100%; --poster-color: transparent; backgroun
 }
 .recenter:hover { color: var(--fg); }
 .recenter.rot { bottom: 108px; }
+.under { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 .variants { display: flex; align-items: center; gap: 10px; }
 .variants .vlabel { color: var(--muted); font: 600 12px/1 var(--font-display); text-transform: uppercase; letter-spacing: 0.08em; }
 .seg { display: flex; gap: 2px; padding: 3px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
@@ -203,7 +204,16 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
       </div>
       <p class="hint">Drag to rotate &middot; scroll to zoom</p>
     </div>
-    <div class="variants" id="variants" hidden></div>
+    <div class="under">
+      <div class="variants" id="variants" hidden></div>
+      <div class="variants" id="lighting">
+        <span class="vlabel">Lighting</span>
+        <div class="seg" role="group" aria-label="Lighting">
+          <button type="button" data-light="studio" aria-pressed="true" title="The original look: brighter and softer">Studio</button>
+          <button type="button" data-light="true" aria-pressed="false" title="Closer to the exact hex colors, a little darker">True Color</button>
+        </div>
+      </div>
+    </div>
     </div>
 
     <aside class="panel">
@@ -708,6 +718,21 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
     Array.prototype.forEach.call(viewBtns, function (o) { o.setAttribute("aria-pressed", String(o.getAttribute("data-view") === DEFAULT_VIEW)); });
   });
   setRotate(!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches));
+
+  // ---------- lighting: Studio (the original look) or True Color (closer to the exact hex colors) ----------
+  var LIGHTING = { studio: { exposure: 1.15, tone: "auto" }, "true": { exposure: 0.75, tone: "commerce" } };
+  var LIGHT_KEY = "mandala-studio.lighting";
+  function setLighting(k, remember) {
+    if (!LIGHTING[k]) k = "studio";
+    viewer.exposure = LIGHTING[k].exposure; viewer.toneMapping = LIGHTING[k].tone;
+    Array.prototype.forEach.call($("lighting").querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-light") === k)); });
+    if (remember) { try { localStorage.setItem(LIGHT_KEY, k); } catch (e) {} }
+  }
+  Array.prototype.forEach.call($("lighting").querySelectorAll("button"), function (b) {
+    b.addEventListener("click", function () { setLighting(b.getAttribute("data-light"), true); });
+  });
+  var savedLight = "studio"; try { savedLight = localStorage.getItem(LIGHT_KEY) || "studio"; } catch (e) {}
+  setLighting(savedLight, false);
 
   // ---------- actions ----------
   var msgTimer;
