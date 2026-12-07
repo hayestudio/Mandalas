@@ -186,6 +186,13 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
 .sitebar nav a[aria-current="page"]{color:var(--fg);border-color:var(--fg)}
 .sitebar .brand,.sitebar nav a{white-space:nowrap}
 @media (max-width:520px){.sitebar nav{gap:14px}.sitebar nav a{font-size:13px}.sitebar .brand{font-size:17px}}
+@media (min-width: 861px) {
+  .wrap { display: block; }
+  .sitebar { margin-bottom: 0; }
+  header { position: sticky; top: var(--bar-h, 56px); z-index: 29; margin-bottom: 16px; padding: 8px 0 12px;
+    background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .stagecol { top: calc(var(--bar-h, 56px) + var(--head-h, 60px) + 8px); }
+}
 </style>
 </head>
 <body>
@@ -239,8 +246,9 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
           <summary>More colorways</summary>
           <div class="palettes" id="palettesMore"></div>
           <div class="actions more-actions">
-            <button type="button" class="btn" id="randBtn" title="A random combination of colors">Random</button>
+            <button type="button" class="btn" id="randBtn" title="A random two-hue gradient">Random</button>
             <button type="button" class="btn" id="aiBtn" title="A pick from 100 pre-generated AI colorways">Random-AI</button>
+            <button type="button" class="btn sm iconbtn" id="undoBtn" title="Undo: go back to the previous colorway" aria-label="Undo colorway change" disabled><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M3.5 13a9 9 0 1 0 2.6-6.4L3 9.5"/></svg></button>
           </div>
         </details>
       </section>
@@ -342,11 +350,10 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
   var YELLOW = ["#1A1500", "#3D3200", "#6E5A00", "#A68800", "#E0B400", "#FFD21F", "#FFEA8A", "#FFFFFF"];
   var PEACOCK = ["#06162B", "#2A1F6B", "#12559B", "#0A7F94", "#0FA58C", "#43C7A0", "#7FD9C2", "#E3FAF2"];
   var CAMO = ["#1E1B14", "#4B3A24", "#55612E", "#2F3E22", "#8A8A56", "#6B4F2D", "#B7A875", "#3E4A28"];
-  // Scattered colorways like Camo: the colors are deliberately not in light-to-dark order.
-  var AUTUMN = ["#2B1A12", "#8C3B1B", "#D9822B", "#5E6B2F", "#B5452A", "#E8B04A", "#7A4B2A", "#F2D9A0"];
-  var CANDY  = ["#3A2A5A", "#FF6FA5", "#6FD8E8", "#FFD96B", "#A58CFF", "#7FE3B5", "#FF9A76", "#FFF3F8"];
-  var REEF   = ["#04202E", "#0B6E8A", "#FF6F59", "#1FB5A8", "#F7B267", "#6A4C93", "#8ED1C6", "#FDF0D5"];
-  var NEON   = ["#0B0B1A", "#7A00FF", "#00E5FF", "#FF2E88", "#2B2B6B", "#39FF88", "#FFE600", "#EDEBFF"];
+  var FOREST = ["#1B120A", "#3E2A16", "#5C4527", "#4A5A2A", "#6F8A3A", "#98B25A", "#C4D38A", "#EEF2D0"];
+  var OCEAN  = ["#FFFFFF", "#8ED8F0", "#2C8ED0", "#06214E", "#06214E", "#2C8ED0", "#8ED8F0", "#FFFFFF"];
+  var FIRE   = ["#0F0402", "#3A0E05", "#8A2008", "#E04010", "#FFB020", "#E04010", "#8A2008", "#2A0A04"];
+  var WINTER = ["#EAF8FF", "#9ADCF4", "#38B0EA", "#0E6FCC", "#0E6FCC", "#38B0EA", "#9ADCF4", "#EAF8FF"];
   var PALETTES = [
     { name: "Red",      make: function (n) { return ramp(27, 0.22, n); } },
     { name: "Yellow",   make: function (n) { return pickIndexed(YELLOW, n); } },
@@ -358,26 +365,38 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
     { name: "Camel",    make: function (n) { return ramp(70, 0.085, n); } },
     { name: "Peacock",  make: function (n) { return pickIndexed(PEACOCK, n); } },
     { name: "Camo",     make: function (n) { return pickIndexed(CAMO, n); } },
-    { name: "Autumn",   make: function (n) { return pickIndexed(AUTUMN, n); } },
-    { name: "Candy",    make: function (n) { return pickIndexed(CANDY, n); } },
-    { name: "Reef",     make: function (n) { return pickIndexed(REEF, n); } },
-    { name: "Neon",     make: function (n) { return pickIndexed(NEON, n); } }
+    { name: "Forest", make: function (n) { return pickIndexed(FOREST, n); } },
+    { name: "Ocean", make: function (n) { return pickIndexed(OCEAN, n); } },
+    { name: "Fire", make: function (n) { return pickIndexed(FIRE, n); } },
+    { name: "Winter", make: function (n) { return pickIndexed(WINTER, n); } }
   ];
   var PRIMARY_COUNT = 6;                 // the first 6 sit on the page, the rest are in "More colorways"
   var AI_PALETTES = window.AI_PALETTES || [];
 
   // "Random": a random harmony (neighbors, complement, triad ...) with scattered lightness, so it looks planned.
+  // Random colorway: two hues at most, with a smooth gradient between them.
+  // Shapes: a straight fade, a fade into the middle from both edges (either way round), or a solid block of each hue with the gradient between.
   function randomColorway(n) {
-    var schemes = [[0, 30, -30], [0, 180], [0, 120, 240], [0, 150, 210], [0, 60, 180]];
-    var sc = schemes[Math.floor(Math.random() * schemes.length)], base = Math.random() * 360, out = [];
+    var h1 = Math.random() * 360, gap = 40 + Math.random() * 110, h2 = (h1 + (Math.random() < 0.5 ? gap : -gap) + 720) % 360;
+    var dark = 0.28 + Math.random() * 0.2, light = 0.72 + Math.random() * 0.2, swap = Math.random() < 0.5;
+    var L1 = swap ? light : dark, L2 = swap ? dark : light;
+    var C1 = 0.10 + Math.random() * 0.10, C2 = 0.10 + Math.random() * 0.10;
+    var shape = Math.floor(Math.random() * 4), out = [];
+    function ease(x) { return x * x * (3 - 2 * x); }
     for (var i = 0; i < n; i++) {
-      var h = (base + sc[Math.floor(Math.random() * sc.length)] + (Math.random() * 24 - 12) + 720) % 360;
-      var L = 0.28 + Math.random() * 0.62, C = 0.05 + Math.random() * 0.17;
+      var p = n > 1 ? i / (n - 1) : 0, s;
+      if (shape === 0) s = p;                                   // straight fade, one hue to the other
+      else if (shape === 1) s = 1 - Math.abs(2 * p - 1);        // first hue at both edges, second in the middle
+      else if (shape === 2) s = Math.abs(2 * p - 1);            // second hue at both edges, first in the middle
+      else s = ease(Math.min(1, Math.max(0, (p - 0.3) / 0.4))); // solid, gradient in the middle, solid
+      var dh = ((h2 - h1 + 540) % 360) - 180;                   // shortest way round the hue wheel
+      var h = (h1 + dh * s + 720) % 360, L = L1 + (L2 - L1) * s, C = C1 + (C2 - C1) * s;
       while (C > 0 && !inGamut(oklchToRgb(L, C, h))) C -= 0.004;
       out.push(toHex(oklchToRgb(L, Math.max(C, 0), h)));
     }
     return out;
   }
+
 
   var BOARD_COLORS = [
     { name: "Black", hex: "#080808" }, { name: "Graphite", hex: "#252628" }, { name: "White", hex: "#F2F0EA" }
@@ -413,6 +432,14 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
   // ---------- state ----------
   var viewer = $("mv");
   var design = null, state = null, parts = null, slots = [];
+  // Undo for whole-colorway changes (Random, Random-AI, a colorway tile): remembers the previous thread colors.
+  var colorHist = [], histDesign = null;
+  function updateUndo() { var u = $("undoBtn"); if (u) u.disabled = !colorHist.length; }
+  function pushHist() {
+    var cur = state.layers.slice(), last = colorHist[colorHist.length - 1];
+    if (last && sameList(last, cur)) return;
+    colorHist.push(cur); if (colorHist.length > 30) colorHist.shift(); updateUndo();
+  }
   var memSlots = {};
   var palBtns = [], boardBtns = [], nailBtns = [], rowInputs = {};
 
@@ -569,7 +596,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
     function addPal(host, name, layersFn, cls) {
       var b = el("button", "pal" + (cls ? " " + cls : "")); b.type = "button";
       b.appendChild(makeStrip(layersFn(design.original.layers))); b.appendChild(el("span", null, name));
-      b.addEventListener("click", function () { state.layers = layersFn(design.original.layers); sync(); });
+      b.addEventListener("click", function () { pushHist(); state.layers = layersFn(design.original.layers); sync(); });
       host.appendChild(b); palBtns.push({ b: b, fn: layersFn });
     }
     addPal(ph, "Original", function () { return design.original.layers.slice(); }, "orig");
@@ -693,6 +720,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
   }
   function selectDesign(d, v) {
     design = d; state = restoreState(d); parts = null;
+    if (histDesign !== d.id) { colorHist = []; histDesign = d.id; updateUndo(); }
     $("spec").textContent = d.spec || "";
     Array.prototype.forEach.call($("designNav").children, function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-id") === d.id)); });
     buildPanel(); buildVariants(); sync();
@@ -771,8 +799,12 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
   });
 
   // Random colorways
-  function applyMake(make, note) { state.layers = paletteLayers({ make: make }, design, design.original.layers); sync(); say(note); }
+  function applyMake(make, note) { pushHist(); state.layers = paletteLayers({ make: make }, design, design.original.layers); sync(); say(note); }
   $("randBtn").addEventListener("click", function () { applyMake(randomColorway, "Random colorway."); });
+  $("undoBtn").addEventListener("click", function () {
+    if (!colorHist.length) return;
+    state.layers = colorHist.pop(); sync(); updateUndo(); say("Went back to the previous colorway.");
+  });
   var lastAi = -1;
   $("aiBtn").addEventListener("click", function () {
     if (!AI_PALETTES.length) return;
@@ -829,6 +861,18 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
   });
   var first = parseHash(); selectDesign(first.d, first.v);
 })();
+
+  // keep the sticky top bar and page title offsets in sync with their real heights
+  (function () {
+    function setOffsets() {
+      var b = document.querySelector(".sitebar"), h = document.querySelector("header"), r = document.documentElement.style;
+      if (b) r.setProperty("--bar-h", b.offsetHeight + "px");
+      if (h) r.setProperty("--head-h", h.offsetHeight + "px");
+    }
+    setOffsets(); window.addEventListener("resize", setOffsets);
+    if (window.ResizeObserver) { var ro = new ResizeObserver(setOffsets); var h = document.querySelector("header"); if (h) ro.observe(h); }
+    window.addEventListener("hashchange", function () { setTimeout(setOffsets, 50); });
+  })();
 </script>
 </body>
 </html>
