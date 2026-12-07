@@ -48,7 +48,7 @@ body {
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
-.wrap { max-width: 1680px; margin: 0 auto; display: grid; gap: 16px; }
+.wrap { max-width: 1460px; margin: 0 auto; display: grid; gap: 16px; }
 header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
 h1 { font: 600 24px/1.2 var(--font-display); letter-spacing: -0.01em; margin: 0; }
 .spec { color: var(--muted); font-variant-numeric: tabular-nums; margin: 0; }
@@ -61,7 +61,7 @@ h1 { font: 600 24px/1.2 var(--font-display); letter-spacing: -0.01em; margin: 0;
 .stagecol { position: sticky; top: 72px; display: grid; gap: 10px; }
 .stage {
   position: relative;
-  height: min(80vh, 860px); min-height: 360px;
+  height: min(77vh, 770px); min-height: 360px;
   border-radius: 14px; overflow: hidden;
   background: radial-gradient(ellipse at 50% 38%, var(--stage-a), var(--stage-b));
   border: 1px solid var(--line);
@@ -178,7 +178,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 
-.sitebar{position:sticky;top:0;z-index:30;max-width:1680px;margin:0 auto 12px;display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:16px 0 12px;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.sitebar{position:sticky;top:0;z-index:30;max-width:1460px;margin:0 auto 12px;display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:16px 0 12px;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .sitebar .brand{font:600 20px var(--font-display);color:var(--fg);text-decoration:none;letter-spacing:-0.01em}
 .sitebar nav{display:flex;gap:26px}
 .sitebar nav a{color:var(--muted);text-decoration:none;font:500 14px var(--font-body);padding-bottom:4px;border-bottom:2px solid transparent}
@@ -203,7 +203,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
     <div class="stage">
       <model-viewer id="mv" alt="Nail and thread mandala"
         camera-controls touch-action="pan-y" interaction-prompt="none"
-        camera-orbit="25deg 58deg 92%" min-camera-orbit="auto 0deg auto" max-camera-orbit="auto 95deg auto"
+        camera-orbit="25deg 58deg 96%" min-camera-orbit="auto 0deg auto" max-camera-orbit="auto 95deg auto"
         shadow-intensity="0.9" shadow-softness="0.9" exposure="1.15" environment-image="neutral"
         auto-rotate auto-rotate-delay="2500" rotation-per-second="10deg">
       </model-viewer>
@@ -213,9 +213,9 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></svg>
       </button>
       <div class="views" role="group" aria-label="Camera view">
-        <button type="button" data-view="25deg 58deg 92%" aria-pressed="true">Angled</button>
-        <button type="button" data-view="0deg 0deg 92%" aria-pressed="false">Top</button>
-        <button type="button" data-view="0deg 90deg 92%" aria-pressed="false">Side</button>
+        <button type="button" data-view="25deg 58deg 96%" aria-pressed="true">Angled</button>
+        <button type="button" data-view="0deg 0deg 96%" aria-pressed="false">Top</button>
+        <button type="button" data-view="0deg 90deg 96%" aria-pressed="false">Side</button>
       </div>
       <p class="hint">Drag to rotate &middot; scroll to zoom</p>
     </div>
@@ -455,8 +455,10 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
     try { var raw = localStorage.getItem(STORAGE_PREFIX + id); if (raw) arr = JSON.parse(raw); } catch (e) {}
     if (!Array.isArray(arr)) arr = memSlots[id];
     if (!Array.isArray(arr)) arr = [];
-    var out = [], n = Math.max(SLOT_MIN, Math.min(arr.length, SLOT_MAX));
-    for (var i = 0; i < n; i++) out.push(validSnap(arr[i]));
+    var out = [], last = -1;
+    for (var i = 0; i < Math.min(arr.length, SLOT_MAX); i++) { var v = validSnap(arr[i]); out.push(v); if (v) last = i; }
+    out.length = Math.max(SLOT_MIN, last + 1);   // empty rows at the end are not kept: 3 slots, or up to the last saved look
+    for (var j = 0; j < out.length; j++) if (out[j] === undefined) out[j] = null;
     return out;
   }
   function writeSlots(id, arr) {
@@ -730,7 +732,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
     });
   });
   // Recenter: back to the opening angle, centered and zoomed to fit (also undoes dragging and panning).
-  var DEFAULT_VIEW = "25deg 58deg 92%";
+  var DEFAULT_VIEW = "25deg 58deg 96%";
   $("recenter").addEventListener("click", function () {
     viewer.cameraOrbit = DEFAULT_VIEW;
     viewer.cameraTarget = "auto auto auto";
