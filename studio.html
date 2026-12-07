@@ -48,7 +48,7 @@ body {
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
-.wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 16px; }
+.wrap { max-width: 1680px; margin: 0 auto; display: grid; gap: 16px; }
 header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
 h1 { font: 600 24px/1.2 var(--font-display); letter-spacing: -0.01em; margin: 0; }
 .spec { color: var(--muted); font-variant-numeric: tabular-nums; margin: 0; }
@@ -56,12 +56,12 @@ h1 { font: 600 24px/1.2 var(--font-display); letter-spacing: -0.01em; margin: 0;
 .tabs button { border: 0; background: transparent; color: var(--muted); font: 500 13px var(--font-body); padding: 6px 14px; border-radius: 7px; cursor: pointer; }
 .tabs button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
 
-.grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, 400px); gap: 16px; align-items: start; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 420px); gap: 16px; align-items: start; }
 
 .stagecol { position: sticky; top: 72px; display: grid; gap: 10px; }
 .stage {
   position: relative;
-  height: min(74vh, 680px); min-height: 360px;
+  height: min(80vh, 860px); min-height: 360px;
   border-radius: 14px; overflow: hidden;
   background: radial-gradient(ellipse at 50% 38%, var(--stage-a), var(--stage-b));
   border: 1px solid var(--line);
@@ -83,7 +83,11 @@ model-viewer { width: 100%; height: 100%; --poster-color: transparent; backgroun
 }
 .recenter:hover { color: var(--fg); }
 .recenter.rot { bottom: 108px; }
-.under { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.under { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 0; }
+#variants:not([hidden]) + #lighting { margin-left: 36px; padding-left: 36px; border-left: 1px solid var(--line); }
+@media (max-width: 560px) { #variants:not([hidden]) + #lighting { margin-left: 0; padding-left: 0; border-left: 0; } .under { gap: 10px 24px; } }
+.iconbtn { display: inline-flex; align-items: center; justify-content: center; }
+.btn.sm.iconbtn { padding: 6px 9px; }
 .variants { display: flex; align-items: center; gap: 10px; }
 .variants .vlabel { color: var(--muted); font: 600 12px/1 var(--font-display); text-transform: uppercase; letter-spacing: 0.08em; }
 .seg { display: flex; gap: 2px; padding: 3px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
@@ -130,6 +134,7 @@ details.more .palettes { margin-top: 10px; }
 .sw[aria-pressed="true"] { border-color: var(--ring); box-shadow: 0 0 0 1px var(--ring); }
 
 .slots { display: grid; gap: 6px; }
+.addslot { justify-self: start; min-width: 38px; font-size: 16px; line-height: 1; padding: 6px 12px; }
 .slot { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; align-items: stretch; }
 .slotload {
   display: flex; align-items: center; gap: 10px; min-width: 0; padding: 6px 10px; border-radius: 8px; cursor: pointer;
@@ -166,14 +171,14 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
 
 @media (max-width: 860px) {
   .grid { grid-template-columns: minmax(0, 1fr); }
-  .stagecol { top: 52px; z-index: 5; background: var(--bg); padding-bottom: 4px; }
+  .stagecol { grid-row: auto; top: 52px; z-index: 5; background: var(--bg); padding-bottom: 4px; }
   .stage { height: 44vh; min-height: 260px; }
   .hint { display: none; }
   .tabs { margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 
-.sitebar{position:sticky;top:0;z-index:30;max-width:1240px;margin:0 auto 12px;display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:16px 0 12px;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.sitebar{position:sticky;top:0;z-index:30;max-width:1680px;margin:0 auto 12px;display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:16px 0 12px;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .sitebar .brand{font:600 20px var(--font-display);color:var(--fg);text-decoration:none;letter-spacing:-0.01em}
 .sitebar nav{display:flex;gap:26px}
 .sitebar nav a{color:var(--muted);text-decoration:none;font:500 14px var(--font-body);padding-bottom:4px;border-bottom:2px solid transparent}
@@ -198,7 +203,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
     <div class="stage">
       <model-viewer id="mv" alt="Nail and thread mandala"
         camera-controls touch-action="pan-y" interaction-prompt="none"
-        camera-orbit="25deg 58deg auto" min-camera-orbit="auto 0deg auto" max-camera-orbit="auto 95deg auto"
+        camera-orbit="25deg 58deg 92%" min-camera-orbit="auto 0deg auto" max-camera-orbit="auto 95deg auto"
         shadow-intensity="0.9" shadow-softness="0.9" exposure="1.15" environment-image="neutral"
         auto-rotate auto-rotate-delay="2500" rotation-per-second="10deg">
       </model-viewer>
@@ -208,9 +213,9 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></svg>
       </button>
       <div class="views" role="group" aria-label="Camera view">
-        <button type="button" data-view="25deg 58deg auto" aria-pressed="true">Angled</button>
-        <button type="button" data-view="0deg 0deg auto" aria-pressed="false">Top</button>
-        <button type="button" data-view="0deg 90deg auto" aria-pressed="false">Side</button>
+        <button type="button" data-view="25deg 58deg 92%" aria-pressed="true">Angled</button>
+        <button type="button" data-view="0deg 0deg 92%" aria-pressed="false">Top</button>
+        <button type="button" data-view="0deg 90deg 92%" aria-pressed="false">Side</button>
       </div>
       <p class="hint">Drag to rotate &middot; scroll to zoom</p>
     </div>
@@ -250,10 +255,10 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
       <section>
         <h2>Saved looks</h2>
         <div class="slots" id="slots"></div>
-        <p class="msg" id="slotNote">Saves the board, nails and thread colors. Kept in this browser.</p>
+        <p class="msg" id="slotNote" hidden></p>
         <div class="actions io">
-          <button type="button" class="btn sm" id="exportBtn">Export colors</button>
-          <button type="button" class="btn sm" id="importBtn">Import colors</button>
+          <button type="button" class="btn sm iconbtn" id="exportBtn" title="Export colors" aria-label="Export colors"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></button>
+          <button type="button" class="btn sm iconbtn" id="importBtn" title="Import colors" aria-label="Import colors"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></button>
           <input type="file" id="importFile" accept=".json,application/json" hidden>
         </div>
       </section>
@@ -278,7 +283,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
   "use strict";
 
   var DESIGNS = window.DESIGNS || [];
-  var SLOT_COUNT = 5;
+  var SLOT_MIN = 3, SLOT_MAX = 12;
   var STORAGE_PREFIX = "mandala-studio.slots.";
   var STATE_PREFIX = "mandala-studio.state.";
 
@@ -450,8 +455,8 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
     try { var raw = localStorage.getItem(STORAGE_PREFIX + id); if (raw) arr = JSON.parse(raw); } catch (e) {}
     if (!Array.isArray(arr)) arr = memSlots[id];
     if (!Array.isArray(arr)) arr = [];
-    var out = [];
-    for (var i = 0; i < SLOT_COUNT; i++) out.push(validSnap(arr[i]));
+    var out = [], n = Math.max(SLOT_MIN, Math.min(arr.length, SLOT_MAX));
+    for (var i = 0; i < n; i++) out.push(validSnap(arr[i]));
     return out;
   }
   function writeSlots(id, arr) {
@@ -478,15 +483,21 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
       var save = el("button", "btn sm", confirmIdx === i ? "Overwrite?" : "Save"); save.type = "button";
       save.setAttribute("aria-label", "Save current colors to slot " + (i + 1));
       save.addEventListener("click", function () { saveSlot(i); });
-      var clear = el("button", "btn sm", "Clear"); clear.type = "button"; clear.disabled = !s;
+      var clear = el("button", "btn sm iconbtn", ""); clear.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></svg>'; clear.title = "Clear this slot"; clear.type = "button"; clear.disabled = !s;
       clear.setAttribute("aria-label", "Clear slot " + (i + 1));
-      clear.addEventListener("click", function () { slots[i] = null; persistSlots(); renderSlots(); say("Cleared slot " + (i + 1) + "."); });
+      clear.addEventListener("click", function () { slots[i] = null; while (slots.length > SLOT_MIN && !slots[slots.length - 1]) slots.pop(); persistSlots(); renderSlots(); say("Cleared slot " + (i + 1) + "."); });
       row.appendChild(load); row.appendChild(save); row.appendChild(clear);
       host.appendChild(row);
     });
+    if (slots.length < SLOT_MAX) {
+      var add = el("button", "btn sm addslot", "+"); add.type = "button";
+      add.title = "Add another slot"; add.setAttribute("aria-label", "Add another saved look slot");
+      add.addEventListener("click", function () { slots.push(null); persistSlots(); renderSlots(); });
+      host.appendChild(add);
+    }
   }
   function persistSlots() {
-    if (!writeSlots(design.id, slots)) $("slotNote").textContent = "This browser would not store saved looks, so they last until you close the page.";
+    if (!writeSlots(design.id, slots)) { $("slotNote").textContent = "This browser would not store saved looks, so they last until you close the page."; $("slotNote").hidden = false; }
   }
   function saveSlot(i) {
     if (slots[i] && confirmIdx !== i) {
@@ -719,7 +730,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
     });
   });
   // Recenter: back to the opening angle, centered and zoomed to fit (also undoes dragging and panning).
-  var DEFAULT_VIEW = "25deg 58deg auto";
+  var DEFAULT_VIEW = "25deg 58deg 92%";
   $("recenter").addEventListener("click", function () {
     viewer.cameraOrbit = DEFAULT_VIEW;
     viewer.cameraTarget = "auto auto auto";
@@ -795,7 +806,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
         return { board: board, nails: x.nails, layers: pickIndexed(x.layers, n) };
       }
       var cur = fit(data.current), incoming = Array.isArray(data.slots) ? data.slots : [], filled = 0;
-      for (var i = 0; i < SLOT_COUNT; i++) { var sl = fit(incoming[i]); if (sl) { slots[i] = sl; filled++; } }
+      for (var i = 0; i < Math.min(incoming.length, SLOT_MAX); i++) { var sl = fit(incoming[i]); if (sl) { while (slots.length <= i) slots.push(null); slots[i] = sl; filled++; } }
       persistSlots(); renderSlots();
       if (cur) { state = cur; sync(); }
       say("Imported " + (cur ? "the current colors and " : "") + filled + " saved look" + (filled === 1 ? "" : "s") + ".");
