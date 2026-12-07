@@ -20,13 +20,13 @@
 html,body{margin:0}
 [hidden]{display:none !important}
 body{background:var(--bg);color:var(--fg);font:15px/1.6 var(--font-body);min-height:100vh;position:relative;overflow-x:hidden;
-  padding:20px max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px))}
+  padding:0 max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px))}
 /* dull mandala backdrop: faint rays and rings, drawn in CSS. Swap for your own image later. */
 .bgmandala{position:fixed;left:50%;top:46%;width:min(1500px,150vw);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:0;
   background:repeating-conic-gradient(from 0deg,#1b1e24 0 .35deg,transparent .35deg 6deg),repeating-radial-gradient(circle,transparent 0 46px,#1b1e24 46px 47px);
   -webkit-mask-image:radial-gradient(circle,#000 8%,transparent 58%);mask-image:radial-gradient(circle,#000 8%,transparent 58%)}
 .wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto}
-.sitebar{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:8px}
+.sitebar{position:sticky;top:0;z-index:20;display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:8px;padding:16px 0 12px;background:rgba(16,18,22,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .brand{font:600 20px var(--font-display);color:var(--fg);text-decoration:none;letter-spacing:-.01em}
 .sitebar nav{display:flex;gap:26px}
 .sitebar nav a{color:var(--muted);text-decoration:none;font:500 14px var(--font-body);padding-bottom:4px;border-bottom:2px solid transparent}
@@ -51,15 +51,21 @@ h1{font:600 clamp(36px,6vw,64px)/1.04 var(--font-display);letter-spacing:-.02em;
 .btn:hover{opacity:.88}
 .note{color:var(--muted);font-size:13px;margin:18px 2px 0}
 
-.about{max-width:760px;padding:56px 0}
+.about{max-width:900px;padding:56px 0}
 .about h1{margin-bottom:22px}
 .about p{color:#c8cdd6;font-size:17px;margin:0 0 18px}
 
-.passion{border-top:1px solid var(--line);padding:22px 0 6px}
-.passion h2{font:600 26px var(--font-display);margin:0 0 6px;letter-spacing:-.01em}
-.passion .soon{color:var(--muted);font-size:14px;margin:0 0 12px}
+.ptabs{display:flex;flex-wrap:nowrap;gap:6px;margin:26px 0 0;padding:3px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.ptabs::-webkit-scrollbar{display:none}
+.ptabs button{flex:0 0 auto;border:0;background:transparent;color:var(--muted);font:500 14px var(--font-body);padding:9px 16px;border-radius:9px;cursor:pointer;white-space:nowrap}
+.ptabs button:hover{color:var(--fg)}
+.ptabs button[aria-selected="true"]{background:var(--fg);color:var(--bg)}
+.panel{min-height:240px;padding:28px 0}
+.panel h2{font:600 32px var(--font-display);margin:0;letter-spacing:-.01em}
 
 @media (max-width:820px){.showcase{grid-template-columns:1fr}.hero{padding-top:32px}}
+.sitebar .brand,.sitebar nav a{white-space:nowrap}
+@media (max-width:520px){.sitebar nav{gap:14px}.sitebar nav a{font-size:13px}.sitebar .brand{font-size:17px}}
 </style>
 </head>
 <body>
@@ -112,14 +118,8 @@ h1{font:600 clamp(36px,6vw,64px)/1.04 var(--font-display);letter-spacing:-.02em;
     <div class="eyebrow">About</div>
     <h1>Shane Hayes</h1>
     <p>Bio coming to your local computers soon...</p>
-
-    <section class="passion"><h2>Mandalas</h2><p class="soon">Accomplishments, photos and videos coming soon.</p></section>
-    <section class="passion"><h2>Skydive</h2><p class="soon">Accomplishments, photos and videos coming soon.</p></section>
-    <section class="passion"><h2>Wingsuit</h2><p class="soon">Accomplishments, photos and videos coming soon.</p></section>
-    <section class="passion"><h2>Paraglide</h2><p class="soon">Accomplishments, photos and videos coming soon.</p></section>
-    <section class="passion"><h2>BASE Jump</h2><p class="soon">Accomplishments, photos and videos coming soon.</p></section>
-    <section class="passion"><h2>SCUBA Dive</h2><p class="soon">Accomplishments, photos and videos coming soon.</p></section>
-    <section class="passion"><h2>Travel</h2><p class="soon">Accomplishments, photos and videos coming soon.</p></section>
+    <div class="ptabs" role="tablist" aria-label="Passions"><button type="button" role="tab" id="tab-0" aria-selected="true" aria-controls="passion" data-i="0">Mandalas</button><button type="button" role="tab" id="tab-1" aria-selected="false" aria-controls="passion" data-i="1">Skydive</button><button type="button" role="tab" id="tab-2" aria-selected="false" aria-controls="passion" data-i="2">Wingsuit</button><button type="button" role="tab" id="tab-3" aria-selected="false" aria-controls="passion" data-i="3">Paraglide</button><button type="button" role="tab" id="tab-4" aria-selected="false" aria-controls="passion" data-i="4">BASE Jump</button><button type="button" role="tab" id="tab-5" aria-selected="false" aria-controls="passion" data-i="5">SCUBA Dive</button><button type="button" role="tab" id="tab-6" aria-selected="false" aria-controls="passion" data-i="6">Travel</button></div>
+    <section id="passion" class="panel" role="tabpanel" aria-labelledby="tab-0"><h2 id="passionTitle">Mandalas</h2></section>
   </main>
 </div>
 <script>
@@ -135,6 +135,14 @@ h1{font:600 clamp(36px,6vw,64px)/1.04 var(--font-display);letter-spacing:-.02em;
   }
   nd.addEventListener("click",function(){ if(location.hash){ history.replaceState(null,"",location.pathname); route(); } });
   window.addEventListener("hashchange",route);
+
+  var ptabs=document.querySelectorAll(".ptabs button"), ptitle=document.getElementById("passionTitle"), panel=document.getElementById("passion");
+  Array.prototype.forEach.call(ptabs,function(b){
+    b.addEventListener("click",function(){
+      Array.prototype.forEach.call(ptabs,function(o){o.setAttribute("aria-selected",String(o===b));});
+      ptitle.textContent=b.textContent; panel.setAttribute("aria-labelledby",b.id);
+    });
+  });
   route();
 })();
 </script>

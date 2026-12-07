@@ -44,7 +44,7 @@ html, body { margin: 0; }
 body {
   background: var(--bg); color: var(--fg);
   font: 14px/1.5 var(--font-body);
-  padding-block: 20px 32px;
+  padding-block: 0 32px;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
@@ -58,7 +58,7 @@ h1 { font: 600 24px/1.2 var(--font-display); letter-spacing: -0.01em; margin: 0;
 
 .grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, 400px); gap: 16px; align-items: start; }
 
-.stagecol { position: sticky; top: 16px; display: grid; gap: 10px; }
+.stagecol { position: sticky; top: 72px; display: grid; gap: 10px; }
 .stage {
   position: relative;
   height: min(74vh, 680px); min-height: 360px;
@@ -166,19 +166,21 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
 
 @media (max-width: 860px) {
   .grid { grid-template-columns: minmax(0, 1fr); }
-  .stagecol { top: 0; z-index: 5; background: var(--bg); padding-bottom: 4px; }
+  .stagecol { top: 52px; z-index: 5; background: var(--bg); padding-bottom: 4px; }
   .stage { height: 44vh; min-height: 260px; }
   .hint { display: none; }
   .tabs { margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 
-.sitebar{max-width:1240px;margin:0 auto 18px;display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.sitebar{position:sticky;top:0;z-index:30;max-width:1240px;margin:0 auto 12px;display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:16px 0 12px;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .sitebar .brand{font:600 20px var(--font-display);color:var(--fg);text-decoration:none;letter-spacing:-0.01em}
 .sitebar nav{display:flex;gap:26px}
 .sitebar nav a{color:var(--muted);text-decoration:none;font:500 14px var(--font-body);padding-bottom:4px;border-bottom:2px solid transparent}
 .sitebar nav a:hover{color:var(--fg)}
 .sitebar nav a[aria-current="page"]{color:var(--fg);border-color:var(--fg)}
+.sitebar .brand,.sitebar nav a{white-space:nowrap}
+@media (max-width:520px){.sitebar nav{gap:14px}.sitebar nav a{font-size:13px}.sitebar .brand{font-size:17px}}
 </style>
 </head>
 <body>
