@@ -176,6 +176,36 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
   .hint { display: none; }
   .tabs { margin-left: 0; }
 }
+@media (max-width: 600px) {
+  body { font-size: 13px; }
+  h1 { font-size: 20px; }
+  .wrap, .grid { gap: 12px; }
+  .panel { padding: 12px; gap: 16px; }
+  .tabs button, .views button, .seg button { font-size: 12px; padding: 4px 10px; }
+  .tabs, .views, .seg { padding: 2px; border-radius: 8px; }
+  .recenter { width: 30px; height: 30px; bottom: 46px; border-radius: 8px; }
+  .recenter.rot { bottom: 82px; }
+  .recenter svg { width: 15px; height: 15px; }
+  .views { left: 8px; bottom: 8px; }
+  .recenter { left: 8px; }
+  .btn { font-size: 12px; padding: 5px 10px; border-radius: 7px; }
+  .btn.sm { padding: 4px 8px; font-size: 11px; }
+  .btn.sm.iconbtn { padding: 4px 7px; }
+  .btn svg { width: 14px; height: 14px; }
+  .sw { font-size: 12px; padding: 3px 9px 3px 4px; gap: 6px; }
+  .sw i { width: 18px; height: 18px; }
+  .pal { font-size: 12px; padding: 6px; gap: 4px; }
+  .strip { height: 20px; }
+  details.more > summary { font-size: 12px; padding: 6px 10px; }
+  .slotload { font-size: 12px; padding: 4px 8px; }
+  .slotload .strip { height: 16px; }
+  .addslot { min-width: 30px; font-size: 14px; padding: 3px 10px; }
+  input[type="color"] { width: 32px; height: 26px; }
+  input[type="text"] { width: 84px; font-size: 12px; padding: 4px 6px; }
+  .row { gap: 8px; padding: 4px 0; }
+  .row span { font-size: 11px; }
+  h2, details summary { font-size: 11px; }
+}
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 
 .sitebar{position:sticky;top:0;z-index:30;max-width:1460px;margin:0 auto 12px;display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:16px 0 12px;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
@@ -248,7 +278,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
           <div class="actions more-actions">
             <button type="button" class="btn" id="randBtn" title="A random two-hue gradient">Random</button>
             <button type="button" class="btn" id="aiBtn" title="A pick from 100 pre-generated AI colorways">Random-AI</button>
-            <button type="button" class="btn sm iconbtn" id="undoBtn" title="Undo: go back to the previous colorway" aria-label="Undo colorway change" disabled><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M3.5 13a9 9 0 1 0 2.6-6.4L3 9.5"/></svg></button>
+            <button type="button" class="btn sm iconbtn" id="undoBtn" title="Undo: go back to the previous colorway" aria-label="Undo colorway change" disabled><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 8h6.5a4.5 4.5 0 0 1 0 9H10"/><path d="M9.5 3.5L3 8l6.5 4.5z" fill="currentColor"/></svg></button>
           </div>
         </details>
       </section>
