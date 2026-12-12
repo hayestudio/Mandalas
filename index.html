@@ -68,26 +68,34 @@ h1{font:600 clamp(36px,6vw,64px)/1.04 var(--font-display);letter-spacing:-.02em;
 @media (max-width:520px){.sitebar nav{gap:14px}.sitebar nav a{font-size:13px}.sitebar .brand{font-size:17px}}
 
 /* ---- scroll-driven build ---- */
-.hero{min-height:62vh}
+.hero{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);align-items:center;gap:40px;max-width:none;min-height:62vh;padding:40px 0 24px}
+.hero h1 .accent{color:#35E0C9}
+.hero-btn{margin-top:24px;font-size:14px;padding:11px 18px;border-radius:10px}
+.hero-art{justify-self:center;width:min(520px,100%);filter:drop-shadow(0 0 70px rgba(30,190,230,.28))}
+@media (max-width:820px){.hero{grid-template-columns:1fr;gap:28px;min-height:0}.hero-art{width:min(380px,88%)}}
 .build{position:relative;height:490vh;margin-top:12px}
 .build-pin{position:sticky;top:var(--bar-h,56px);height:calc(100vh - var(--bar-h,56px))}
 .build-head{position:absolute;top:6px;left:0;z-index:3;margin:0;font:600 clamp(26px,3vw,40px)/1 var(--font-display);letter-spacing:-.02em;pointer-events:none}
 .build-view{position:absolute;inset:0 0 0 clamp(250px,25%,330px)}
 @media (max-width:820px){.build-view{inset:0}}
+model-viewer{--progress-bar-height:0px}
 .build-view model-viewer{width:100%;height:100%;--poster-color:transparent;background:transparent;outline:none;pointer-events:none}
 /* the three build steps, listed beside the board; the current one is bold */
 .bsteps{position:absolute;z-index:3;left:0;top:50%;transform:translateY(-50%);width:min(290px,28%);margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:26px;pointer-events:none}
-.bsteps li{padding-left:16px;border-left:2px solid var(--line);opacity:0;transform:translateX(-12px);transition:opacity .6s ease,transform .6s ease,border-color .4s}
+.bsteps li{display:grid;grid-template-columns:auto 1fr;column-gap:18px;align-items:baseline;padding-left:16px;border-left:2px solid var(--line);opacity:0;transform:translateX(-12px);transition:opacity .6s ease,transform .6s ease,border-color .4s}
 .bsteps li.seen{opacity:.5;transform:none}
 .bsteps li.now{opacity:1;border-color:var(--fg)}
 .bsteps b{display:block;font:500 19px/1.25 var(--font-display);letter-spacing:-.01em;color:var(--fg)}
-.bsteps li.now b{font-weight:700}
+.bsteps li.now b,.bsteps li.now .n{font-weight:700}
+.bsteps .n{font:500 19px/1.25 var(--font-display);font-style:normal;color:var(--muted);min-width:.8em}
+.bsteps li.now .n{color:var(--fg)}
 .bsteps span{display:block;margin-top:5px;font-size:14px;line-height:1.45;color:var(--muted)}
 .bsteps .sub{margin-top:8px;font-size:12px;letter-spacing:.04em;color:#c8cdd6;font-variant-numeric:tabular-nums;min-height:1.2em}
 @media (max-width:820px){
   .bsteps{top:auto;bottom:58px;transform:none;width:auto;right:0;gap:8px}
   .bsteps li{padding-left:12px}
-  .bsteps b{font-size:15px}
+  .bsteps b,.bsteps .n{font-size:15px}
+  .bsteps li{column-gap:12px}
   .bsteps span{font-size:12.5px;margin-top:2px}
   .bsteps li:not(.now) span{display:none}
 }
@@ -115,9 +123,13 @@ h1{font:600 clamp(36px,6vw,64px)/1.04 var(--font-display);letter-spacing:-.02em;
 
   <main id="home">
     <section class="hero">
-      <div class="eyebrow">String-art mandalas · nail, thread, wood</div>
-      <h1>Thread, nail<br>and light.</h1>
-      <p class="lede">Hand-built mandalas, constructed strand by strand. Drag to turn them, then open one in the Color Studio and make it yours.</p>
+      <div class="hero-text">
+        <div class="eyebrow">String-art mandalas · nail, thread, wood</div>
+        <h1>Color you can feel<br><span class="accent">Strung by hand</span></h1>
+        <p class="lede">Hand-built mandalas, constructed strand by strand. Drag to turn them, then open one in the Color Studio and make it yours.</p>
+        <a class="btn hero-btn" href="studio.html">Open the Color Studio <span aria-hidden="true">&rarr;</span></a>
+      </div>
+      <div class="hero-art"><svg viewBox="0 0 1000 1000" role="img" aria-label="String-art mandala" style="display:block;width:100%;height:auto"><defs><radialGradient id="hdw" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#2a2118"/><stop offset="1" stop-color="#0f0a06"/></radialGradient></defs><circle cx="500" cy="500" r="496" fill="url(#hdw)"/><path d="M500 30L735 907M541 32L699 926M582 37L661 942M622 46L622 954M661 58L582 963M699 74L541 968M735 93L500 970M770 115L459 968M802 140L418 963M832 168L378 954M860 198L339 942M885 230L301 926M907 265L265 907M926 301L230 885M942 339L198 860M954 378L168 832M963 418L140 802M968 459L115 770M970 500L93 735M968 541L74 699M963 582L58 661M954 622L46 622M942 661L37 582M926 699L32 541M907 735L30 500M885 770L32 459M860 802L37 418M832 832L46 378M802 860L58 339M770 885L74 301M735 907L93 265M699 926L115 230M661 942L140 198M622 954L168 168M582 963L198 140M541 968L230 115M500 970L265 93M459 968L301 74M418 963L339 58M378 954L378 46M339 942L418 37M301 926L459 32M265 907L500 30M230 885L541 32M198 860L582 37M168 832L622 46M140 802L661 58M115 770L699 74M93 735L735 93M74 699L770 115M58 661L802 140M46 622L832 168M37 582L860 198M32 541L885 230M30 500L907 265M32 459L926 301M37 418L942 339M46 378L954 378M58 339L963 418M74 301L968 459M93 265L970 500M115 230L968 541M140 198L963 582M168 168L954 622M198 140L942 661M230 115L926 699M265 93L907 735M301 74L885 770M339 58L860 802M378 46L832 832M418 37L802 860M459 32L770 885" stroke="#063A63" stroke-width="0.8" stroke-opacity="0.9" fill="none"/><path d="M500 30L860 802M541 32L832 832M582 37L802 860M622 46L770 885M661 58L735 907M699 74L699 926M735 93L661 942M770 115L622 954M802 140L582 963M832 168L541 968M860 198L500 970M885 230L459 968M907 265L418 963M926 301L378 954M942 339L339 942M954 378L301 926M963 418L265 907M968 459L230 885M970 500L198 860M968 541L168 832M963 582L140 802M954 622L115 770M942 661L93 735M926 699L74 699M907 735L58 661M885 770L46 622M860 802L37 582M832 832L32 541M802 860L30 500M770 885L32 459M735 907L37 418M699 926L46 378M661 942L58 339M622 954L74 301M582 963L93 265M541 968L115 230M500 970L140 198M459 968L168 168M418 963L198 140M378 954L230 115M339 942L265 93M301 926L301 74M265 907L339 58M230 885L378 46M198 860L418 37M168 832L459 32M140 802L500 30M115 770L541 32M93 735L582 37M74 699L622 46M58 661L661 58M46 622L699 74M37 582L735 93M32 541L770 115M30 500L802 140M32 459L832 168M37 418L860 198M46 378L885 230M58 339L907 265M74 301L926 301M93 265L942 339M115 230L954 378M140 198L963 418M168 168L968 459M198 140L970 500M230 115L968 541M265 93L963 582M301 74L954 622M339 58L942 661M378 46L926 699M418 37L907 735M459 32L885 770" stroke="#0A74B8" stroke-width="0.8" stroke-opacity="0.9" fill="none"/><path d="M500 30L942 661M541 32L926 699M582 37L907 735M622 46L885 770M661 58L860 802M699 74L832 832M735 93L802 860M770 115L770 885M802 140L735 907M832 168L699 926M860 198L661 942M885 230L622 954M907 265L582 963M926 301L541 968M942 339L500 970M954 378L459 968M963 418L418 963M968 459L378 954M970 500L339 942M968 541L301 926M963 582L265 907M954 622L230 885M942 661L198 860M926 699L168 832M907 735L140 802M885 770L115 770M860 802L93 735M832 832L74 699M802 860L58 661M770 885L46 622M735 907L37 582M699 926L32 541M661 942L30 500M622 954L32 459M582 963L37 418M541 968L46 378M500 970L58 339M459 968L74 301M418 963L93 265M378 954L115 230M339 942L140 198M301 926L168 168M265 907L198 140M230 885L230 115M198 860L265 93M168 832L301 74M140 802L339 58M115 770L378 46M93 735L418 37M74 699L459 32M58 661L500 30M46 622L541 32M37 582L582 37M32 541L622 46M30 500L661 58M32 459L699 74M37 418L735 93M46 378L770 115M58 339L802 140M74 301L832 168M93 265L860 198M115 230L885 230M140 198L907 265M168 168L926 301M198 140L942 339M230 115L954 378M265 93L963 418M301 74L968 459M339 58L970 500M378 46L968 541M418 37L963 582M459 32L954 622" stroke="#12B5D8" stroke-width="0.8" stroke-opacity="0.9" fill="none"/><path d="M500 30L970 500M541 32L968 541M582 37L963 582M622 46L954 622M661 58L942 661M699 74L926 699M735 93L907 735M770 115L885 770M802 140L860 802M832 168L832 832M860 198L802 860M885 230L770 885M907 265L735 907M926 301L699 926M942 339L661 942M954 378L622 954M963 418L582 963M968 459L541 968M970 500L500 970M968 541L459 968M963 582L418 963M954 622L378 954M942 661L339 942M926 699L301 926M907 735L265 907M885 770L230 885M860 802L198 860M832 832L168 832M802 860L140 802M770 885L115 770M735 907L93 735M699 926L74 699M661 942L58 661M622 954L46 622M582 963L37 582M541 968L32 541M500 970L30 500M459 968L32 459M418 963L37 418M378 954L46 378M339 942L58 339M301 926L74 301M265 907L93 265M230 885L115 230M198 860L140 198M168 832L168 168M140 802L198 140M115 770L230 115M93 735L265 93M74 699L301 74M58 661L339 58M46 622L378 46M37 582L418 37M32 541L459 32M30 500L500 30M32 459L541 32M37 418L582 37M46 378L622 46M58 339L661 58M74 301L699 74M93 265L735 93M115 230L770 115M140 198L802 140M168 168L832 168M198 140L860 198M230 115L885 230M265 93L907 265M301 74L926 301M339 58L942 339M378 46L954 378M418 37L963 418M459 32L968 459" stroke="#35E0C9" stroke-width="0.8" stroke-opacity="0.9" fill="none"/><path d="M500 30L942 339M541 32L954 378M582 37L963 418M622 46L968 459M661 58L970 500M699 74L968 541M735 93L963 582M770 115L954 622M802 140L942 661M832 168L926 699M860 198L907 735M885 230L885 770M907 265L860 802M926 301L832 832M942 339L802 860M954 378L770 885M963 418L735 907M968 459L699 926M970 500L661 942M968 541L622 954M963 582L582 963M954 622L541 968M942 661L500 970M926 699L459 968M907 735L418 963M885 770L378 954M860 802L339 942M832 832L301 926M802 860L265 907M770 885L230 885M735 907L198 860M699 926L168 832M661 942L140 802M622 954L115 770M582 963L93 735M541 968L74 699M500 970L58 661M459 968L46 622M418 963L37 582M378 954L32 541M339 942L30 500M301 926L32 459M265 907L37 418M230 885L46 378M198 860L58 339M168 832L74 301M140 802L93 265M115 770L115 230M93 735L140 198M74 699L168 168M58 661L198 140M46 622L230 115M37 582L265 93M32 541L301 74M30 500L339 58M32 459L378 46M37 418L418 37M46 378L459 32M58 339L500 30M74 301L541 32M93 265L582 37M115 230L622 46M140 198L661 58M168 168L699 74M198 140L735 93M230 115L770 115M265 93L802 140M301 74L832 168M339 58L860 198M378 46L885 230M418 37L907 265M459 32L926 301" stroke="#BDFFF1" stroke-width="0.8" stroke-opacity="0.9" fill="none"/><path d="M500 30L860 198M541 32L885 230M582 37L907 265M622 46L926 301M661 58L942 339M699 74L954 378M735 93L963 418M770 115L968 459M802 140L970 500M832 168L968 541M860 198L963 582M885 230L954 622M907 265L942 661M926 301L926 699M942 339L907 735M954 378L885 770M963 418L860 802M968 459L832 832M970 500L802 860M968 541L770 885M963 582L735 907M954 622L699 926M942 661L661 942M926 699L622 954M907 735L582 963M885 770L541 968M860 802L500 970M832 832L459 968M802 860L418 963M770 885L378 954M735 907L339 942M699 926L301 926M661 942L265 907M622 954L230 885M582 963L198 860M541 968L168 832M500 970L140 802M459 968L115 770M418 963L93 735M378 954L74 699M339 942L58 661M301 926L46 622M265 907L37 582M230 885L32 541M198 860L30 500M168 832L32 459M140 802L37 418M115 770L46 378M93 735L58 339M74 699L74 301M58 661L93 265M46 622L115 230M37 582L140 198M32 541L168 168M30 500L198 140M32 459L230 115M37 418L265 93M46 378L301 74M58 339L339 58M74 301L378 46M93 265L418 37M115 230L459 32M140 198L500 30M168 168L541 32M198 140L582 37M230 115L622 46M265 93L661 58M301 74L699 74M339 58L735 93M378 46L770 115M418 37L802 140M459 32L832 168" stroke="#FFE7A6" stroke-width="0.8" stroke-opacity="0.9" fill="none"/><circle cx="500" cy="500" r="470" fill="none" stroke="#d8d2c4" stroke-opacity=".6" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 41.0"/></svg></div>
     </section>
 
     <section class="build" id="build" aria-label="How a mandala is built, step by step">
@@ -130,9 +142,9 @@ h1{font:600 clamp(36px,6vw,64px)/1.04 var(--font-display);letter-spacing:-.02em;
           </model-viewer>
         </div>
         <ol class="bsteps" aria-live="polite">
-          <li id="st-board"><b>1. The Board</b><span>Cut, sanded and finished by hand in the shop.</span></li>
-          <li id="st-nails"><b>2. The Nails</b><span>Driven one by one, each placed for the design.</span></li>
-          <li id="st-thread"><b>3. The Thread</b><span>Wound by hand, layer over layer, for intense color and 3D depth.</span><span class="sub" id="st-layer"></span></li>
+          <li id="st-board"><i class="n">1</i><div><b>The Board</b><span>Cut, sanded and finished by hand in the shop.</span></div></li>
+          <li id="st-nails"><i class="n">2</i><div><b>The Nails</b><span>Driven one by one, each placed for the design.</span></div></li>
+          <li id="st-thread"><i class="n">3</i><div><b>The Thread</b><span>Wound by hand, layer over layer, for intense color and 3D depth.</span><span class="sub" id="st-layer"></span></div></li>
         </ol>
         <p class="build-hint" id="bHint">Scroll to begin &darr;</p>
         <div class="build-end" id="bEnd"><p>Strand by strand.</p><a class="btn" href="#designs">See the designs &darr;</a></div>
@@ -237,23 +249,61 @@ h1{font:600 clamp(36px,6vw,64px)/1.04 var(--font-display);letter-spacing:-.02em;
     var total=sec.offsetHeight-(window.innerHeight-bh);
     return clamp((bh-r.top)/Math.max(1,total));
   }
-  // ---- nails drop in from above the board ----
-  // model-viewer has no public API to move parts, so we reach its three.js scene (if that ever fails, nails just fade in).
-  var DROP=0.06, nailObj={}, scene3=null;
+  // ---- nails drop in from above the board, one at a time ----
+  // model-viewer has no public API to move parts, so we reach its three.js scene. Each "NailArc" piece in the
+  // model holds 3 nails; we split it into separate nails so they can fall one by one. If anything here fails,
+  // the page falls back to fading the arcs in (nailUnits stays empty).
+  var DROP=0.09, NAIL_SPAN=5, nailUnits=[], scene3=null;
   function grabNails(){
     try{
       var sym=Object.getOwnPropertySymbols(mv).filter(function(s){return s.description==="scene";})[0];
-      scene3=sym?mv[sym]:null; if(!scene3||!scene3.traverse) return;
-      scene3.traverse(function(o){ if(o.isMesh&&o.material&&/^NailArc_/.test(o.material.name)) nailObj[o.material.name]={o:o,y:o.position.y,d:-1}; });
-    }catch(e){ scene3=null; }
+      scene3=sym?mv[sym]:null; if(!scene3||!scene3.traverse||!scene3.queueRender) return;
+      var arcs=[]; scene3.traverse(function(o){ if(o.isMesh&&o.material&&/^NailArc_/.test(o.material.name)&&o.geometry&&o.geometry.index) arcs.push(o); });
+      arcs.sort(function(a,b){return a.material.name<b.material.name?-1:1;});
+      var units=[];
+      arcs.forEach(function(o){
+        var g=o.geometry, P=g.attributes.position, I=g.index.array;
+        var ref=Math.atan2(P.getZ(I[0]),P.getX(I[0]));
+        function ang(v){ var d=Math.atan2(P.getZ(v),P.getX(v))-ref; while(d>Math.PI)d-=2*Math.PI; while(d<=-Math.PI)d+=2*Math.PI; return d; }
+        // find the gaps between nails along the arc
+        var seen={}, list=[]; for(var k=0;k<I.length;k++){ var v=I[k]; if(!seen[v]){ seen[v]=1; list.push(ang(v)); } }
+        list.sort(function(a,b){return a-b;});
+        var maxGap=0, gaps=[]; for(k=1;k<list.length;k++){ var gp=list[k]-list[k-1]; gaps.push([gp,(list[k]+list[k-1])/2]); if(gp>maxGap) maxGap=gp; }
+        var cuts=gaps.filter(function(x){return x[0]>maxGap*0.5;}).map(function(x){return x[1];}).sort(function(a,b){return a-b;});
+        var groups=[]; for(k=0;k<=cuts.length;k++) groups.push([]);
+        for(k=0;k<I.length;k+=3){ var a0=ang(I[k]), c=0; while(c<cuts.length&&a0>cuts[c]) c++; groups[c].push(I[k],I[k+1],I[k+2]); }
+        groups.forEach(function(tri){
+          if(!tri.length) return;
+          var ng=new g.constructor();
+          for(var nm in g.attributes) ng.setAttribute(nm,g.attributes[nm]);      // share the vertex data
+          ng.setIndex(new g.index.constructor(new g.index.array.constructor(tri),1));
+          ng.computeBoundingSphere();
+          var m=new o.constructor(ng,o.material.clone());
+          m.position.copy(o.position); m.quaternion.copy(o.quaternion); m.scale.copy(o.scale);
+          m.visible=false; o.parent.add(m);
+          units.push({m:m,y:o.position.y,key:""});
+        });
+      });
+      if(!units.length) return;
+      arcs.forEach(function(o){ o.visible=false; });
+      nailUnits=units;
+    }catch(e){ nailUnits=[]; }
+  }
+  function setNail(u,op,d){
+    var key=(op>=1?"1":op.toFixed(3))+"|"+d.toFixed(5);
+    if(u.key===key) return false; u.key=key;
+    var mt=u.m.material, tr=op<1;
+    if(mt.transparent!==tr){ mt.transparent=tr; mt.depthWrite=!tr; mt.needsUpdate=true; }
+    mt.opacity=op; u.m.visible=op>0.002; u.m.position.y=u.y+d;
+    return true;
   }
   // ---- the step list beside the board ----
   var stepEl=[$("st-board"),$("st-nails"),$("st-thread")], layerSub=$("st-layer");
   var LAYER_NAMES=["Midnight","Deep Navy","Egyptian Blue","Smart Blue","Dodger","Frosted","Alice Blue","Snow White"], lastSub="";
   function steps(p,lf){
-    var reached=[ready, p>=START, p>=NAILS_END];
+    var reached=[ready&&(reduce||p>=BOARD_END*0.4), p>=START, p>=NAILS_END];
     var cur=reduce?-1: p<START?0 : p<NAILS_END?1 : p<LAYERS_END+0.02?2 : -1;
-    stepEl.forEach(function(e,i){ e.classList.toggle("seen",reduce||reached[i]); e.classList.toggle("now",i===cur); });
+    stepEl.forEach(function(e,i){ e.classList.toggle("seen",reduce||reached[i]); e.classList.toggle("now",i===cur&&(reduce||reached[i])); });
     var n=layers.length||8, t="";
     if(reduce||p>=LAYERS_END) t=n+" of "+n+" layers";
     else if(p>=NAILS_END){ var k=Math.min(n-1,Math.floor(lf)); t="Layer "+(k+1)+" of "+n+" · "+(LAYER_NAMES[k]||""); }
@@ -266,15 +316,17 @@ h1{font:600 clamp(36px,6vw,64px)/1.04 var(--font-display);letter-spacing:-.02em;
     var bf=reduce?1:clamp(p/BOARD_END);
     if(board) setVis(board,bf);
     var nf=clamp((p-START)/(NAILS_END-START));
-    // each arc of nails falls from above, fading in, and sinks to its place; several are in the air at once
-    var nn=nails.length, moved=false;
-    nails.forEach(function(m,i){
-      var a=reduce?1:clamp((nf*(nn+2)-i)/3);
-      setVis(m, clamp(a/0.45));
-      var no=nailObj[m.name];
-      if(no){ var e=1-a, d=Math.round(DROP*e*e*(3-2*e)*1e5)/1e5; if(d!==no.d){ no.o.position.y=no.y+d; no.d=d; moved=true; } }
-    });
-    if(moved&&scene3&&scene3.queueRender) scene3.queueRender();
+    if(nailUnits.length){
+      // nails start one after another around the ring; each fades in above the board and sinks into place
+      var nu=nailUnits.length, moved=false;
+      nailUnits.forEach(function(u,i){
+        var a=reduce?1:clamp((nf*(nu+NAIL_SPAN)-i)/NAIL_SPAN), e=1-a;
+        if(setNail(u, clamp(a/0.35), DROP*e*e*(3-2*e))) moved=true;
+      });
+      if(moved) scene3.queueRender();
+    } else {
+      nails.forEach(function(m,i){ setVis(m, clamp(nf*nails.length-i)); });   // fallback: arcs fade in
+    }
     var lf=clamp((p-NAILS_END)/(LAYERS_END-NAILS_END))*layers.length;
     layers.forEach(function(m,i){ setVis(m, clamp((lf-i)/0.7)); });
     steps(p,lf);
@@ -283,7 +335,7 @@ h1{font:600 clamp(36px,6vw,64px)/1.04 var(--font-display);letter-spacing:-.02em;
   }
   // safety net: after scrolling stops, re-apply every state in case any update was dropped
   var settle=0;
-  function onScroll(){ if(!raf) raf=requestAnimationFrame(tick); clearTimeout(settle); settle=setTimeout(function(){last={};render(progress());},180); }
+  function onScroll(){ if(!raf) raf=requestAnimationFrame(tick); clearTimeout(settle); settle=setTimeout(function(){last={}; nailUnits.forEach(function(u){u.key="";}); render(progress());},180); }
   var raf=0; function tick(){raf=0;render(progress());}
   window.addEventListener("scroll",onScroll,{passive:true}); window.addEventListener("resize",onScroll);
   mv.addEventListener("load",collect);
