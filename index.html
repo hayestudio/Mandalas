@@ -70,12 +70,14 @@ h1{font:600 clamp(36px,6vw,64px)/1.04 var(--font-display);letter-spacing:-.02em;
 /* ---- scroll-driven build ---- */
 .hero{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);align-items:center;gap:40px;max-width:none;min-height:62vh;padding:40px 0 24px}
 .hero h1 .accent{color:#35E0C9}
+.hero-eyebrow{font-size:14px;letter-spacing:.16em;position:relative;top:-16px}
+@media (max-width:520px){.hero-eyebrow{font-size:11.5px;letter-spacing:.1em;white-space:nowrap;top:-8px}}
 .hero-btn{margin-top:24px;font-size:14px;padding:11px 18px;border-radius:10px}
 .hero-art{justify-self:center;width:min(520px,100%);filter:drop-shadow(0 0 70px rgba(30,190,230,.28))}
 @media (max-width:820px){.hero{grid-template-columns:1fr;gap:28px;min-height:0}.hero-art{width:min(380px,88%)}}
 .build{position:relative;height:490vh;margin-top:12px}
 .build-pin{position:sticky;top:var(--bar-h,56px);height:calc(100vh - var(--bar-h,56px))}
-.build-head{position:absolute;top:6px;left:0;z-index:3;margin:0;font:600 clamp(26px,3vw,40px)/1 var(--font-display);letter-spacing:-.02em;pointer-events:none}
+.build-head{position:absolute;top:40px;left:0;z-index:3;margin:0;font:600 clamp(26px,3vw,40px)/1 var(--font-display);letter-spacing:-.02em;pointer-events:none}
 .build-view{position:absolute;inset:0 0 0 clamp(250px,25%,330px)}
 @media (max-width:820px){.build-view{inset:0}}
 model-viewer{--progress-bar-height:0px}
@@ -102,6 +104,13 @@ model-viewer{--progress-bar-height:0px}
 .build-end{position:absolute;right:0;bottom:30px;z-index:3;text-align:right;opacity:0;transition:opacity .6s;pointer-events:none}
 .build-end.on{opacity:1;pointer-events:auto}
 .build-end p{margin:0 0 12px;font:500 15px var(--font-body);letter-spacing:.08em;color:var(--muted)}
+.build-skip{position:absolute;left:50%;bottom:20px;z-index:4;transform:translate(-50%,8px);display:inline-flex;align-items:center;gap:8px;
+  font:600 13px var(--font-body);color:var(--fg);background:rgba(24,27,33,.82);border:1px solid var(--line);padding:9px 16px;border-radius:999px;
+  text-decoration:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .4s,transform .4s,background .2s}
+.build-skip.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.build-skip:hover{background:rgba(44,49,58,.92)}
+.build-skip:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+@media (max-width:820px){.bsteps{bottom:68px}}
 .build-hint{position:absolute;left:0;right:0;bottom:26px;z-index:3;text-align:center;margin:0;font:500 13px var(--font-body);color:var(--muted);transition:opacity .4s}
 .build-track{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--line);z-index:3}
 .build-track i{position:absolute;inset:0 auto 0 0;width:0;background:rgba(230,233,239,.6)}
@@ -124,9 +133,9 @@ model-viewer{--progress-bar-height:0px}
   <main id="home">
     <section class="hero">
       <div class="hero-text">
-        <div class="eyebrow">String-art mandalas · nail, thread, wood</div>
+        <div class="eyebrow hero-eyebrow">STRING-ART MANDALAS&nbsp;&nbsp;·&nbsp;&nbsp;THREAD, NAIL, WOOD</div>
         <h1>Color you can feel<br><span class="accent">Strung by hand</span></h1>
-        <p class="lede">Hand-built mandalas, constructed strand by strand. Drag to turn them, then open one in the Color Studio and make it yours.</p>
+        <p class="lede">Hand-built mandalas, personally designed and made with vibrant color and 3D.</p>
         <a class="btn hero-btn" href="studio.html">Open the Color Studio <span aria-hidden="true">&rarr;</span></a>
       </div>
       <div class="hero-art"><svg viewBox="0 0 1000 1000" role="img" aria-label="String-art mandala" style="display:block;width:100%;height:auto"><defs><radialGradient id="hdw" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#2a2118"/><stop offset="1" stop-color="#0f0a06"/></radialGradient></defs><circle cx="500" cy="500" r="496" fill="url(#hdw)"/><path d="M500 30L735 907M541 32L699 926M582 37L661 942M622 46L622 954M661 58L582 963M699 74L541 968M735 93L500 970M770 115L459 968M802 140L418 963M832 168L378 954M860 198L339 942M885 230L301 926M907 265L265 907M926 301L230 885M942 339L198 860M954 378L168 832M963 418L140 802M968 459L115 770M970 500L93 735M968 541L74 699M963 582L58 661M954 622L46 622M942 661L37 582M926 699L32 541M907 735L30 500M885 770L32 459M860 802L37 418M832 832L46 378M802 860L58 339M770 885L74 301M735 907L93 265M699 926L115 230M661 942L140 198M622 954L168 168M582 963L198 140M541 968L230 115M500 970L265 93M459 968L301 74M418 963L339 58M378 954L378 46M339 942L418 37M301 926L459 32M265 907L500 30M230 885L541 32M198 860L582 37M168 832L622 46M140 802L661 58M115 770L699 74M93 735L735 93M74 699L770 115M58 661L802 140M46 622L832 168M37 582L860 198M32 541L885 230M30 500L907 265M32 459L926 301M37 418L942 339M46 378L954 378M58 339L963 418M74 301L968 459M93 265L970 500M115 230L968 541M140 198L963 582M168 168L954 622M198 140L942 661M230 115L926 699M265 93L907 735M301 74L885 770M339 58L860 802M378 46L832 832M418 37L802 860M459 32L770 885" stroke="#063A63" stroke-width="0.8" stroke-opacity="0.9" fill="none"/><path d="M500 30L860 802M541 32L832 832M582 37L802 860M622 46L770 885M661 58L735 907M699 74L699 926M735 93L661 942M770 115L622 954M802 140L582 963M832 168L541 968M860 198L500 970M885 230L459 968M907 265L418 963M926 301L378 954M942 339L339 942M954 378L301 926M963 418L265 907M968 459L230 885M970 500L198 860M968 541L168 832M963 582L140 802M954 622L115 770M942 661L93 735M926 699L74 699M907 735L58 661M885 770L46 622M860 802L37 582M832 832L32 541M802 860L30 500M770 885L32 459M735 907L37 418M699 926L46 378M661 942L58 339M622 954L74 301M582 963L93 265M541 968L115 230M500 970L140 198M459 968L168 168M418 963L198 140M378 954L230 115M339 942L265 93M301 926L301 74M265 907L339 58M230 885L378 46M198 860L418 37M168 832L459 32M140 802L500 30M115 770L541 32M93 735L582 37M74 699L622 46M58 661L661 58M46 622L699 74M37 582L735 93M32 541L770 115M30 500L802 140M32 459L832 168M37 418L860 198M46 378L885 230M58 339L907 265M74 301L926 301M93 265L942 339M115 230L954 378M140 198L963 418M168 168L968 459M198 140L970 500M230 115L968 541M265 93L963 582M301 74L954 622M339 58L942 661M378 46L926 699M418 37L907 735M459 32L885 770" stroke="#0A74B8" stroke-width="0.8" stroke-opacity="0.9" fill="none"/><path d="M500 30L942 661M541 32L926 699M582 37L907 735M622 46L885 770M661 58L860 802M699 74L832 832M735 93L802 860M770 115L770 885M802 140L735 907M832 168L699 926M860 198L661 942M885 230L622 954M907 265L582 963M926 301L541 968M942 339L500 970M954 378L459 968M963 418L418 963M968 459L378 954M970 500L339 942M968 541L301 926M963 582L265 907M954 622L230 885M942 661L198 860M926 699L168 832M907 735L140 802M885 770L115 770M860 802L93 735M832 832L74 699M802 860L58 661M770 885L46 622M735 907L37 582M699 926L32 541M661 942L30 500M622 954L32 459M582 963L37 418M541 968L46 378M500 970L58 339M459 968L74 301M418 963L93 265M378 954L115 230M339 942L140 198M301 926L168 168M265 907L198 140M230 885L230 115M198 860L265 93M168 832L301 74M140 802L339 58M115 770L378 46M93 735L418 37M74 699L459 32M58 661L500 30M46 622L541 32M37 582L582 37M32 541L622 46M30 500L661 58M32 459L699 74M37 418L735 93M46 378L770 115M58 339L802 140M74 301L832 168M93 265L860 198M115 230L885 230M140 198L907 265M168 168L926 301M198 140L942 339M230 115L954 378M265 93L963 418M301 74L968 459M339 58L970 500M378 46L968 541M418 37L963 582M459 32L954 622" stroke="#12B5D8" stroke-width="0.8" stroke-opacity="0.9" fill="none"/><path d="M500 30L970 500M541 32L968 541M582 37L963 582M622 46L954 622M661 58L942 661M699 74L926 699M735 93L907 735M770 115L885 770M802 140L860 802M832 168L832 832M860 198L802 860M885 230L770 885M907 265L735 907M926 301L699 926M942 339L661 942M954 378L622 954M963 418L582 963M968 459L541 968M970 500L500 970M968 541L459 968M963 582L418 963M954 622L378 954M942 661L339 942M926 699L301 926M907 735L265 907M885 770L230 885M860 802L198 860M832 832L168 832M802 860L140 802M770 885L115 770M735 907L93 735M699 926L74 699M661 942L58 661M622 954L46 622M582 963L37 582M541 968L32 541M500 970L30 500M459 968L32 459M418 963L37 418M378 954L46 378M339 942L58 339M301 926L74 301M265 907L93 265M230 885L115 230M198 860L140 198M168 832L168 168M140 802L198 140M115 770L230 115M93 735L265 93M74 699L301 74M58 661L339 58M46 622L378 46M37 582L418 37M32 541L459 32M30 500L500 30M32 459L541 32M37 418L582 37M46 378L622 46M58 339L661 58M74 301L699 74M93 265L735 93M115 230L770 115M140 198L802 140M168 168L832 168M198 140L860 198M230 115L885 230M265 93L907 265M301 74L926 301M339 58L942 339M378 46L954 378M418 37L963 418M459 32L968 459" stroke="#35E0C9" stroke-width="0.8" stroke-opacity="0.9" fill="none"/><path d="M500 30L942 339M541 32L954 378M582 37L963 418M622 46L968 459M661 58L970 500M699 74L968 541M735 93L963 582M770 115L954 622M802 140L942 661M832 168L926 699M860 198L907 735M885 230L885 770M907 265L860 802M926 301L832 832M942 339L802 860M954 378L770 885M963 418L735 907M968 459L699 926M970 500L661 942M968 541L622 954M963 582L582 963M954 622L541 968M942 661L500 970M926 699L459 968M907 735L418 963M885 770L378 954M860 802L339 942M832 832L301 926M802 860L265 907M770 885L230 885M735 907L198 860M699 926L168 832M661 942L140 802M622 954L115 770M582 963L93 735M541 968L74 699M500 970L58 661M459 968L46 622M418 963L37 582M378 954L32 541M339 942L30 500M301 926L32 459M265 907L37 418M230 885L46 378M198 860L58 339M168 832L74 301M140 802L93 265M115 770L115 230M93 735L140 198M74 699L168 168M58 661L198 140M46 622L230 115M37 582L265 93M32 541L301 74M30 500L339 58M32 459L378 46M37 418L418 37M46 378L459 32M58 339L500 30M74 301L541 32M93 265L582 37M115 230L622 46M140 198L661 58M168 168L699 74M198 140L735 93M230 115L770 115M265 93L802 140M301 74L832 168M339 58L860 198M378 46L885 230M418 37L907 265M459 32L926 301" stroke="#BDFFF1" stroke-width="0.8" stroke-opacity="0.9" fill="none"/><path d="M500 30L860 198M541 32L885 230M582 37L907 265M622 46L926 301M661 58L942 339M699 74L954 378M735 93L963 418M770 115L968 459M802 140L970 500M832 168L968 541M860 198L963 582M885 230L954 622M907 265L942 661M926 301L926 699M942 339L907 735M954 378L885 770M963 418L860 802M968 459L832 832M970 500L802 860M968 541L770 885M963 582L735 907M954 622L699 926M942 661L661 942M926 699L622 954M907 735L582 963M885 770L541 968M860 802L500 970M832 832L459 968M802 860L418 963M770 885L378 954M735 907L339 942M699 926L301 926M661 942L265 907M622 954L230 885M582 963L198 860M541 968L168 832M500 970L140 802M459 968L115 770M418 963L93 735M378 954L74 699M339 942L58 661M301 926L46 622M265 907L37 582M230 885L32 541M198 860L30 500M168 832L32 459M140 802L37 418M115 770L46 378M93 735L58 339M74 699L74 301M58 661L93 265M46 622L115 230M37 582L140 198M32 541L168 168M30 500L198 140M32 459L230 115M37 418L265 93M46 378L301 74M58 339L339 58M74 301L378 46M93 265L418 37M115 230L459 32M140 198L500 30M168 168L541 32M198 140L582 37M230 115L622 46M265 93L661 58M301 74L699 74M339 58L735 93M378 46L770 115M418 37L802 140M459 32L832 168" stroke="#FFE7A6" stroke-width="0.8" stroke-opacity="0.9" fill="none"/><circle cx="500" cy="500" r="470" fill="none" stroke="#d8d2c4" stroke-opacity=".6" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 41.0"/></svg></div>
@@ -147,6 +156,7 @@ model-viewer{--progress-bar-height:0px}
           <li id="st-thread"><i class="n">3</i><div><b>The Thread</b><span>Wound by hand, layer over layer, for intense color and 3D depth.</span><span class="sub" id="st-layer"></span></div></li>
         </ol>
         <p class="build-hint" id="bHint">Scroll to begin &darr;</p>
+        <a class="build-skip" id="bSkip" href="#designs">See Collection <span aria-hidden="true">&darr;</span></a>
         <div class="build-end" id="bEnd"><p>Strand by strand.</p><a class="btn" href="#designs">See the designs &darr;</a></div>
         <div class="build-track" aria-hidden="true"><i id="bBar"></i></div>
       </div>
@@ -332,6 +342,7 @@ model-viewer{--progress-bar-height:0px}
     steps(p,lf);
     $("bEnd").classList.toggle("on",p>=0.97||reduce);
     $("bHint").style.opacity=p>0.012?"0":"1";
+    $("bSkip").classList.toggle("on",!reduce&&p>0.012&&p<0.97);
   }
   // safety net: after scrolling stops, re-apply every state in case any update was dropped
   var settle=0;
@@ -340,6 +351,7 @@ model-viewer{--progress-bar-height:0px}
   window.addEventListener("scroll",onScroll,{passive:true}); window.addEventListener("resize",onScroll);
   mv.addEventListener("load",collect);
   if(mv.loaded&&mv.model) collect();
+  $("bSkip").addEventListener("click",function(e){var t=document.getElementById("designs"); if(t){e.preventDefault(); var bh=document.querySelector(".sitebar").offsetHeight; window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-bh-8,behavior:"auto"});}});
   document.querySelector(".build-end .btn").addEventListener("click",function(e){var t=document.getElementById("designs"); if(t){e.preventDefault();t.scrollIntoView({behavior:reduce?"auto":"smooth"});}});
 })();
 </script>
