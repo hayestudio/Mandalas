@@ -245,7 +245,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
     <div class="stagecol">
     <div class="stage">
       <model-viewer id="mv" alt="Nail and thread mandala"
-        camera-controls disable-tap touch-action="pan-y" interaction-prompt="none"
+        camera-controls disable-tap touch-action="none" interaction-prompt="none"
         camera-orbit="25deg 58deg 96%" min-camera-orbit="auto 0deg auto" max-camera-orbit="auto 95deg auto"
         shadow-intensity="0.9" shadow-softness="0.9" exposure="1.15" environment-image="neutral"
         auto-rotate auto-rotate-delay="2500" rotation-per-second="10deg">
@@ -261,7 +261,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
         <button type="button" data-view="0deg 90deg 96%" aria-pressed="false">Side</button>
       </div>
       <div class="mhint" role="note" aria-label="Viewer controls"><span class="mk"><svg viewBox="0 0 16 22" width="16" height="22" aria-hidden="true"><rect x="1" y="1" width="14" height="20" rx="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1.5 9h13M8 1.5V9" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M7.3 1.8A6.3 6.3 0 0 0 1.8 8.2H7.3Z" fill="var(--fg)"/></svg><span><b>Left-click</b> drag to rotate</span></span><span class="mk"><svg viewBox="0 0 16 22" width="16" height="22" aria-hidden="true"><rect x="1" y="1" width="14" height="20" rx="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1.5 9h13M8 1.5V9" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M8.7 1.8A6.3 6.3 0 0 1 14.2 8.2H8.7Z" fill="var(--fg)"/></svg><span><b>Right-click</b> drag to move</span></span><span class="mk"><svg viewBox="0 0 16 22" width="16" height="22" aria-hidden="true"><rect x="1" y="1" width="14" height="20" rx="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1.5 9h13M8 1.5V9" stroke="currentColor" stroke-width="1.3" fill="none"/><rect x="6.7" y="3.2" width="2.6" height="4.4" rx="1.3" fill="var(--fg)"/></svg><span><b>Scroll</b> to zoom</span></span></div>
-      <div class="thint" role="note">One finger: rotate · Two fingers: move · Pinch: zoom</div>
+      <div class="thint" role="note">One finger: rotate · Two fingers: move + zoom</div>
     </div>
     <div class="under">
       <div class="variants" id="variants" hidden></div>
@@ -793,7 +793,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
   var viewBtns = document.querySelectorAll(".views button");
   Array.prototype.forEach.call(viewBtns, function (b) {
     b.addEventListener("click", function () {
-      viewer.cameraOrbit = b.getAttribute("data-view");
+      viewer.cameraOrbit = fitOrbit(b.getAttribute("data-view"));
       setRotate(false);
       Array.prototype.forEach.call(viewBtns, function (o) { o.setAttribute("aria-pressed", String(o === b)); });
     });
@@ -801,12 +801,41 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
   // Recenter: back to the opening angle, centered and zoomed to fit (also undoes dragging and panning).
   var DEFAULT_VIEW = "25deg 58deg 96%";
   $("recenter").addEventListener("click", function () {
-    viewer.cameraOrbit = DEFAULT_VIEW;
+    viewer.cameraOrbit = fitOrbit(DEFAULT_VIEW);
     viewer.cameraTarget = "auto auto auto";
-    viewer.fieldOfView = "auto";
+    viewer.fieldOfView = phoneFit ? PHONE_FOV : "auto";
     setRotate(false);
     Array.prototype.forEach.call(viewBtns, function (o) { o.setAttribute("aria-pressed", String(o.getAttribute("data-view") === DEFAULT_VIEW)); });
   });
+  // ---------- phone framing ----------
+  // On small screens the default view leaves ~3% empty space on each side of the piece,
+  // and you can zoom out at most 10% beyond that. Desktop keeps the original framing.
+  var PHONE_FOV = "30deg", PHONE_FILL = 0.91, PHONE_MAX_OUT = 1.10, phoneFit = 0, fitW = 0;
+  function isPhone() { return window.matchMedia && window.matchMedia("(max-width: 860px)").matches; }
+  function fitOrbit(o) { return phoneFit ? o.replace(/\S+$/, phoneFit.toFixed(4) + "m") : o; }
+  function applyPhoneFit() {
+    if (!viewer.loaded) return;
+    if (!isPhone()) {
+      if (phoneFit) { phoneFit = 0; viewer.maxCameraOrbit = "auto 95deg auto"; viewer.fieldOfView = "auto"; viewer.cameraOrbit = DEFAULT_VIEW; }
+      return;
+    }
+    var W = viewer.clientWidth, H = viewer.clientHeight, dim = viewer.getDimensions();
+    if (!W || !H || !dim) return;
+    fitW = W;
+    var r = Math.max(dim.x, dim.z) / 2;                                         // radius of the board
+    var tanHalfW = Math.tan(15 * Math.PI / 180) * W / Math.min(W, H);           // the 30deg view applies to the shorter side
+    phoneFit = r / (PHONE_FILL * tanHalfW);
+    viewer.fieldOfView = PHONE_FOV;
+    viewer.maxCameraOrbit = "auto 95deg " + (phoneFit * PHONE_MAX_OUT).toFixed(4) + "m";
+    var o = viewer.getCameraOrbit();
+    viewer.cameraOrbit = o.theta + "rad " + o.phi + "rad " + phoneFit.toFixed(4) + "m";
+    viewer.jumpCameraToGoal();
+  }
+  viewer.addEventListener("load", applyPhoneFit);
+  // refit when the width changes (rotating the phone), not when the address bar slides in and out
+  window.addEventListener("resize", function () { if (viewer.clientWidth !== fitW || !isPhone() !== !phoneFit) applyPhoneFit(); });
+  if (viewer.loaded) applyPhoneFit();
+
   setRotate(!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches));
 
   // ---------- lighting: Studio (the original look) or True Color (closer to the exact hex colors) ----------
