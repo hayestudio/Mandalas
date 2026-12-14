@@ -75,6 +75,8 @@ h1{font:600 clamp(36px,6vw,64px)/1.04 var(--font-display);letter-spacing:-.02em;
 @media (max-width:820px){.hero{grid-template-columns:1fr;gap:28px;min-height:0}.hero-art{width:min(380px,88%)}}
 .build{position:relative;height:490vh;margin-top:12px}
 .build-pin{position:sticky;top:var(--bar-h,56px);height:calc(100vh - var(--bar-h,56px));height:calc(100svh - var(--bar-h,56px))}
+/* section heading in the same style as "Development" */
+.sect-head{margin:56px 0 0;font:600 clamp(26px,3vw,40px)/1 var(--font-display);letter-spacing:-.02em;scroll-margin-top:calc(var(--bar-h,56px) + 16px)}
 .build-head{position:absolute;top:40px;left:0;z-index:3;margin:0;font:600 clamp(26px,3vw,40px)/1 var(--font-display);letter-spacing:-.02em;pointer-events:none}
 .build-view{position:absolute;inset:0 0 0 clamp(250px,25%,330px)}
 @media (max-width:820px){.build-view{inset:0}}
@@ -133,7 +135,7 @@ a.ig:hover{color:var(--fg)}
   <div class="sitebar">
     <a class="brand" href="index.html">Hayes Studio</a>
     <nav aria-label="Site">
-      <a href="index.html" id="navDesigns">Designs</a>
+      <a href="index.html" id="navDesigns">Home</a>
       <a href="studio.html">Color Studio</a>
       <a href="#about" id="navAbout">About</a>
     </nav>
@@ -171,7 +173,8 @@ a.ig:hover{color:var(--fg)}
       </div>
     </section>
 
-    <section class="showcase" id="designs" aria-label="Featured threaded designs">
+    <h2 class="sect-head" id="designs">Collections</h2>
+    <section class="showcase" aria-label="Featured threaded designs">
       <article class="card">
         <div class="view">
           <model-viewer alt="M2 Thread mandala, slowly rotating" src="models/m2_thread.glb"
@@ -372,7 +375,7 @@ a.ig:hover{color:var(--fg)}
   window.addEventListener("scroll",onScroll,{passive:true}); window.addEventListener("resize",onScroll);
   mv.addEventListener("load",collect);
   if(mv.loaded&&mv.model) collect();
-  $("bSkip").addEventListener("click",function(e){var t=document.getElementById("designs"); if(t){e.preventDefault(); var bh=document.querySelector(".sitebar").offsetHeight; window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-bh-8,behavior:"auto"});}});
+  $("bSkip").addEventListener("click",function(e){var t=document.getElementById("designs"); if(t){e.preventDefault(); var bh=document.querySelector(".sitebar").offsetHeight; window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-bh-20,behavior:"auto"});}});
   document.querySelector(".build-end .btn").addEventListener("click",function(e){var t=document.getElementById("designs"); if(t){e.preventDefault();t.scrollIntoView({behavior:reduce?"auto":"smooth"});}});
 })();
 </script>
